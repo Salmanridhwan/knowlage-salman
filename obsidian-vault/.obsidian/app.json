@@ -1,0 +1,11 @@
+{
+  "attachmentFolderPath": "Referensi/aset",
+  "newFileLocation": "folder",
+  "newFileFolderPath": "Jurnal",
+  "alwaysUpdateLinks": true,
+  "showUnsupportedFiles": false,
+  "useMarkdownLinks": false,
+  "newLinkFormat": "shortest",
+  "showLineNumber": false,
+  "readableLineLength": true
+}

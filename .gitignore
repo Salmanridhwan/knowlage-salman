@@ -1,0 +1,17 @@
+# kredensial & berkas lokal
+.env
+.env.*
+*.pem
+*.key
+id_rsa*
+
+# biner besar yang bisa dibangun ulang
+*.docx
+__pycache__/
+*.pyc
+
+# sampah OS & editor
+Thumbs.db
+desktop.ini
+.DS_Store
+~$*
