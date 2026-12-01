@@ -1,3 +1,10 @@
+---
+project: kas
+tipe: kontrak
+status: aktif
+tanggal: 2026-11-02
+---
+
 # Webhook Kontrak — JagoAI Pay → app (spesifikasi final v1)
 
 Status: FINAL 2026-11-02. Ini dokumen otoritatif; catatan induk

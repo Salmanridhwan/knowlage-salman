@@ -63,6 +63,15 @@ Dipakai buat ngecek apakah bot (dan Salman) punya rujukan catatan waktu nulis st
 
 Yang aktif dan sudah terhubung: `aiones-boards` (bumd), `JagoAISchool` (jamy), `Ebook-Gemini` (e-book), PABW, IYC, Kas/Duitku, jagoai-virtual, AquSmartPonik, GrowACrabsForWar, Kroombox, cbai/Qoder, Hermes. Dua nama yang dipakai bot tapi belum ada catatannya: `aiones-app` dan `autocashier` (lihat tabel di [[Standup Magang 3 Portal]]).
 
+## Cermin publik di GitHub (2026-11-08)
+
+Vault, skill PABW, dan naskah modul 00–06 dipublikasikan ke `https://github.com/Salmanridhwan/knowlage-salman` (repo **publik**).
+
+- Commit pertama `6418e2e`, 177 berkas, 14,6 MB, 48.320 baris; isi: `README.md` (indeks), `.gitignore`, `obsidian-vault/` (71 catatan), `pabw-skill/`, `pabw-modul/`
+- Repo lokal: `C:\Salman\knowlage-salman` — **bukan** folder vault dan bukan folder kerja. Setelah menambah catatan, salin ulang lalu commit + push; tidak ada sinkronisasi otomatis
+- Dikecualikan: `.docx` (24 MB, bisa dibangun ulang), `_gambar/` (157 PNG), `proyek/inventaris-laravel` (berisi `.env` + `vendor/`), `.obsidian/workspace.json`
+- Karena publik, isi `Proyek/` ikut terbaca siapa pun (rencana bisnis dan harga JagoAI, arsitektur Kas Payment, dokumen internal Aiones). Kredensial tetap tidak boleh masuk vault maupun repo
+
 ## Terkait
 
 [[Konvensi Kerja]] · [[0-INDEX]]

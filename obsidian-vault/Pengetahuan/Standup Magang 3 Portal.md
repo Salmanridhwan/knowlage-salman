@@ -11,7 +11,9 @@ Standup dan laporan harian magang Ko+Lab (Startup Research Alliance, periode 06 
 
 ## Cron yang menjalankan
 
-- Job Hermes `b6e6549dd78a` - "Standup 3 portal: absen + Talentern + tormonitor (23:59, auto-tambal)", schedule weekdays 23:59 WIB, bukti dikirim ke Telegram pribadi Salman.
+- Job Hermes `73d272834af5` (Linux, sejak 21 Nov 2026) - "Standup 3 portal: absen + Talentern + tormonitor (23:59, auto-tambal)", schedule weekdays 23:59 WIB. Job lama di Windows `b6e6549dd78a` sudah dihapus.
+  - Skrip: `~/.hermes/scripts/standup-content.py`, `standup-db.py`, `standup-voice.py`; Jurnal dibaca dari `~/Documents/Obsidian Vault/Jurnal`.
+  - Delivery: `local` (Telegram belum dikonfigurasi di Linux; isi laporan muncul di riwayat cron, bukan chat Telegram).
 - Ranting konteks: job `e993fdc0da02` (Distilasi sesi ke Jurnal vault, 21:00) - jadi malam standup selalu punya bahan tulis.
 - Skill prosedur: `work-report-filing`, kontrak teknis tiap portal di `references/portals.md` (endpoint, selector, teknik login, jebakan). Skill itu yang dibaca job sebelum eksekusi.
 
@@ -40,7 +42,7 @@ Isi standup ditulis seperti Salman ngetik sendiri sebelum ada mesin. Aturan ini 
 
 82 entri absen dibaca ulang per 03 Nov (`cache/voice-absen.json`): 71 entri tulisan tangan Salman 07 Juli - 15 Oktober median **26 karakter**, 0% istilah teknis, 76% diawali huruf kecil, 32% kata kerja santai (`bantu` 17x, `benerin`, `ngulik`, `nambahin`, `latih`, `lanjut`, `sampe`), contoh aslinya `jamy`, `odoo`, `bumd, e-book`, `bestari (cctv error)`. 11 entri mesin 16 Oktober - 02 November median **199 karakter** (7.6x lebih panjang), 82% teknis, 0% kata santai, 0/11 diawali huruf kecil. Kata tersering versi Salman: `jamy` 32x, `autocashier` 23x, `bestari` 23x, `bantu` 17x. Entri teknis 16 Okt - 02 Nov tadinya dibiarkan, lalu atas permintaan Salman ditulis ulang semua pada 3 November (lihat bagian Rombakan di bawah).
 
-Aturan gaya dipegang satu tempat saja: `scripts/standup-voice.py` (tanpa LLM, ikut terinjeksi tiap job jalan). Gaya berubah -> edit skrip itu, bukan prompt job 10.700 karakternya.
+Aturan gaya dipegang satu tempat saja: `~/.hermes/scripts/standup-voice.py` (tanpa LLM, ikut terinjeksi tiap job jalan). Gaya berubah -> edit skrip itu, bukan prompt job 10.700 karakternya.
 
 ## Rombakan entri teknis (3 November 2026)
 
@@ -98,6 +100,15 @@ Patokan kalender kerja resmi: 83 hari kerja 07 Juli - 02 November 2026. Run job 
 - Talentern: minggu ke-18 (02-06 Nov) = 1 terisi / 4 kosong, teks 02 Nov sudah versi santai ("QA dan naik produksi (bumd), nambah auto nilai AI (jamy), kontrak JagoAI Pay kelar (Duitku)", emoticon 4). Sengaja **belum diajukan** ke pembimbing (aturan: hanya diajukan kalau Senin-Jumat penuh). Minggu ke-17 (26-30 Okt) "Belum disetujui" = sudah antre approval, jangan diajukan ulang; isinya masih gaya lama dan tidak bisa diubah. 17 Agustus dan 25 Agustus tetap Hari Libur; Kelengkapan Logbook 32% karena denominatornya satu tahun periode magang.
 - tormonitor: 83 tanggal unik standup, nol duplikat. Entri 02 Nov id `ds_bf20261102` (17:00 WIB), 228 karakter, `yesterdayObstacle` sekarang "server jamy belum bisa nyala" (sebelumnya log `postgres 5434 mati` + IP mirror 192.168.100.185:3310 — faktanya sama, cuma ditulis manusiawi). 03 November tidak ada entinya.
 - Contoh hasil rombak (VARIAN A 02 Nov): dari `1. bumd: QA putaran F, laporan handoff F-01..F-09, verifikasi e583358 (test 290/0), redeploy produksi; 2. jamy: 4 fitur auto-nilai AI, katalog MCP 38 tool...` menjadi `bumd QA dan udah naik produksi, jamy nambah auto nilai AI, Duitku kontrak JagoAI Pay kelar`.
+
+## Status per 25 November 2026
+
+- Job juga bisa jalan di luar jadwal 23:59: 25 Nov ada run siang 13:35-13:44 yang menambal hari bolong (24 Nov) di tiga portal sekaligus.
+- absen: November **17/18** hari kerja terisi sampai 25 Nov, satu-satunya kosong = 25 Nov (menunggu tick 23:59). 24 Nov ditambal run siang: id `5465`, `autocashier dokumen spesifikasi, bikin 2 tema omarchy, cek crash roblox` (71 karakter), status tetap `pending`. Oktober 22/22, tidak ada bolong.
+- Talentern: minggu ke-21 (23-27 Nov) `a34ba7df-c35c-4655-a57e-0198f2809b11`, 2/5 terisi (23 dan 24 Nov), badge `Belum diajukan`. Minggu ke-18/19/20 (02-20 Nov) sudah 5/5 penuh dan terkirim (`a3205d7e-...`, `a3338404-...`, `a33e2737-...`).
+- tormonitor: **99 standup / 99 tanggal unik**, nol duplikat; entri terakhir `ds_bf20261124` (`[Yesterday]` 23 Nov + `[Today]` 24 Nov).
+- Teknis: `GET /kegiatan-saya/logbook?section=get_logbook_week&filter=<senin>` WAJIB header `X-Requested-With: XMLHttpRequest` - tanpa header jawabannya HTML halaman penuh ±63 KB sehingga `r.json()` gagal (gejala: hasil `cdp` kosong `{}`, mudah salah dibaca sebagai "tidak ada minggu"). Sebaliknya `logbook/detail/<uuid>` harus diambil TANPA header itu. Banyak minggu bisa diaudit murah tanpa `goto_url`: ambil HTML detail, lalu `new DOMParser().parseFromString(html,'text/html')` dan query `#container-logbook-daily > div` (tombol `[data-date]` = hari masih kosong).
+- Kalau run datang sebelum hari berjalan punya jejak, tanggal itu dilaporkan "tanpa sumber" dan dibiarkan kosong; tick 23:59 yang mengisi.
 
 ## Terkait
 

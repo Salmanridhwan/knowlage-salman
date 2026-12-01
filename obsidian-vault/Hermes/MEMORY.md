@@ -2,7 +2,7 @@
 project: hermes
 tipe: cermin
 status: otomatis
-tanggal: 2026-11-02
+tanggal: 2026-12-01
 disensor: tidak
 ---
 
@@ -10,12 +10,18 @@ disensor: tidak
 
 # MEMORY
 
-Memori penuh pindah ke vault: C:\Salman\Vault\Hermes\Memori Lengkap (Pindahan).md (bagian MEMORY). Fakta baru → tulis ke catatan vault bertopik (0-INDEX), bukan ke store ini. Radar Claude Startups: cron 32fce33ba074 harian 09:00.
+Salman's laptop (Omarchy/Arch, nvme0n1): bootloader = Limine 12 managed by limine-entry-tool + limine-snapper-sync, ESP for Omarchy = nvme0n1p5 mounted at /boot (root-only, umask 0077), LUKS+btrfs nvme0n1p6. Windows 11 on nvme0n1p3 with its own ESP nvme0n1p1 (label SYSTEM_DRV, holds bootmgfw.efi). Secure Boot off.
 §
-Roblox 'Grow a Crabs for War': C:\Salman\PROJEK\RobloxGames\firstgame, place 102115031390106, belum di-Save. Sync disk→Studio via HTTP bridge :8765 (bukan Rojo; listener lama dari sesi sebelumnya bisa tetap memegang port). Studio penulis tunggal + Ctrl+S oleh profil default. Agen paralel: board kanban `grow-a-crabs`, profil balance/server/ui/qa/docs kerja di .worktrees/<task> branch wt/*. Balance offline: `python tests/offline/run_combat.py`. Log Studio hanya menampung warn, bukan print klien.
+On Salman's machine the agent's terminal has no sudo credentials (password required, no polkit agent running), so root-level changes must be handed off as one idempotent script the user runs with `sudo bash <path>`, logging via `exec > >(tee <home>/<task>.log)` so the agent can read the result afterwards.
 §
-Roblox Studio hazard: `require` modul server (Data→ProfileStore) di datamodel EDIT melempar `BindToClose can only be called on the server` SECARA ASINKRON (dari task.spawn, ~detik setelah tes tercetak) → dialog "Exception Hit" → skrip & handler MCP Edit mati ("Target is not reachable"). Tes modul server tanpa Play: buat ModuleScript sementara di SIBLING yang sama (bukan Clone — Clone merusak script.Parent.Data; require instance asli mengembalikan kode lama dari cache sandbox tanpa error), dan stub baris `require(script.Parent.Data)` via string.gsub kalau fungsi yang diuji tidak menyentuh Data.
+Windows NTFS partition (nvme0n1p3, label Windows-SSD) is not in fstab, but mounts read-only without sudo via `udisksctl mount -b /dev/nvme0n1p3 --options ro` → /run/media/salman/Windows-SSD (udisks2 + kernel ntfs3; ntfs-3g not installed; no polkit agent needed for this). Mount is temporary, gone after reboot/logout.
 §
-Roblox Studio hazard: exception tak tertangkap saat Play memunculkan dialog "Exception Hit" yang MENGHENTIKAN semua skrip — sesi terlihat Play aktif padahal Players=0, tanpa log boot, dan start_stop_play(false) dibalas "Start play hasn't finished yet". Bisa ditutup otomatis: computer_use capture mode=ax → cari element "ExceptionPopupView" → klik button "Stop" di dalamnya. Jangan pakai `:GetFullName()` pada hasil require() (itu table, bukan Instance) — penyebab macet 2026-11-01. Semua harness pakai warn() (print tidak selalu masuk log disk).
+Obsidian vault: /home/salman/Documents/Obsidian Vault (ex C:\Salman\Vault). Windows project folders -> /home/salman/Projects.
 §
-Cron b6e6549dd78a "Standup harian absen.kolab.top (23:59)": weekdays 23:59 WIB, deliver telegram:5305322467, context_from e993fdc0da02 (distilasi Jurnal 21:00). Prosedur + kontrak API portal ada di skill work-report-filing (references/portals.md).
+Omarchy docker: docker.service active + `salman` sudah anggota grup `docker` (21 Nov 2026). Binary `sg` tidak ada; sesi shell yang dibuka sebelum usermod (termasuk terminal agent) harus membungkus perintah: `newgrp docker -c 'docker ps'`.
+§
+Spotify di laptop Salman = paket native Arch (/opt/spotify). Ad blocker abba23/spotify-adblock lewat override ~/.local/share/applications/spotify.desktop (LD_PRELOAD=~/.local/lib/spotify-adblock.so) + config ~/.config/spotify-adblock/config.toml yang WAJIB punya field allowlist DAN denylist (config denylist-saja = LazyLock panic di getaddrinfo -> SIGABRT pada setiap proses ber-LD_PRELOAD). Rollback: hapus desktop override itu.
+§
+Hermes cron jalan di Linux (~/.hermes/scripts, jobs di .hermes/cron/jobs.json, 6 job sejak 21 Nov 2026). Windows cuma Word/PPT/Canva; cron Windows dikosongkan.
+§
+Laptop ini TIDAK punya cron/crontab; penjadwalan berkala pakai systemd user unit (~/.config/systemd/user/*.service + *.timer, aktif hanya saat sesi login). Contoh: trading-bot-paper.timer (~/Projects/trading-bot), di-disable 30 Nov 2026, unit files masih ada.

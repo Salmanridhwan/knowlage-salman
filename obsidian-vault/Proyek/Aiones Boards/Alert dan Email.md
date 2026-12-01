@@ -7,6 +7,8 @@ tanggal: 2026-10-28
 
 # Alert dan Email
 
+> **Diperbarui 2026-11-11:** fitur ambang batas dan aturan alert sudah dihapus seluruhnya (route `/api/alerts*`, `services/alerts.ts`, `AlertsModal`, tab Admin). Yang tersisa hanya mailer SMTP untuk reset password dan kotak masuk Notifikasi. Bagian di bawah tentang ambang adalah riwayat. Rincian di [[Aiones Boards]].
+
 Kanal email memakai nodemailer dengan SMTP.
 
 ## Berkas

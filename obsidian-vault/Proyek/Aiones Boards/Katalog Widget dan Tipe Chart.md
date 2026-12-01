@@ -34,6 +34,21 @@ Halaman `src/pages/ChartGalleryPage.tsx` (`viewMode='charts'`, lazy load) menamp
 
 Batas tipe analitik mengikuti `SYARAT_TITIK_ANALITIK`. Pratinjau memakai angka contoh dan diberi label, sedangkan penambahan widget ke dashboard tetap lewat katalog yang memakai angka dokumen.
 
+## Gerbang "chart selalu dari Template Chart" (2026-11-08)
+
+Aturan pemilik: setiap chart yang dipakai harus berasal dari Template Chart; bila tidak ada yang cocok, buat entri baru di Template Chart lalu pakai entri itu.
+
+- Gerbang ditaruh di lapisan simpan (`inMemoryDb.createDashboard` / `updateDashboard`), jadi berlaku untuk semua jalur: API, asisten/RAG, impor, `dari-butir`, duplikat, "Pakai Template Ini"
+- `src/services/chart/katalogKustom.ts`: chart bawaan dipakai apa adanya; yang belum cocok dibuatkan entri `kustom-…` yang menunjuk `chartDasar` (chart bawaan penggambarnya); bentuk data sama tidak membuat entri kedua
+- Entri disimpan di `systemConfig.chartKatalogKustom`, tercatat di Jejak Audit sebagai "Tambah Chart Template", tampil di halaman Template Chart sebagai "Dibuat otomatis dari data" lewat `GET /api/chart/kustom`
+- Pencocokan memakai `pilihChart` yang sudah ada, bukan aturan baru
+
+Keadaan tipe 2026-11-08: `WidgetType` **28 tipe**, Template Chart **35 chart**. 19 tipe sudah punya wajah template; 6 wajah sudah ada tapi belum disambung (heatmap→`peta-panas`, radar→`radar-aspek`, waterfall→`air-terjun`, sankey→`sankey-alur`, treemap→`treemap-porsi`, funnel→`corong-pipeline`); 3 tipe baru dibuatkan wajahnya: `map` → `peta-wilayah` (GeoJSON provinsi), `gantt` → `jadwal-gantt` (seri Rencana + Progres), `boxplot` → `kotak-sebaran` (Q1–Q3, median, ekor). Ketiganya tersedia di 12 gaya dan mengambil warna/sudut dari `GayaVarian`, bukan warna baru.
+
+Batas yang disengaja: peta hanya mewarnai provinsi yang namanya cocok dengan GeoJSON, gantt butuh `mulai`/`selesai`, boxplot butuh sampel mentah `chart.boxRaw` — kalau dokumen hanya memberi angka agregat, wajah boxplot tidak dipakai.
+
+Koreksi angka lama: catatan di atas menyebut 27 tipe di `TIPE_CHART` dan 26 di `TIPE_ECHARTS` (keadaan 2026-10-28). Per 2026-11-08 jumlahnya 28 tipe widget; tetap bandingkan kedua daftar persis, jangan hanya menghitung jumlah.
+
 ## Terkait
 
-[[Aiones Boards]]
+[[Aiones Boards]] · [[Identitas Chart dan Matriks Varian]]

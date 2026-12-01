@@ -3,13 +3,13 @@
 Basis pengetahuan kerja Salman — catatan proyek, skill agen, dan naskah modul praktikum —
 dikumpulkan di satu tempat supaya bisa dilanjutkan orang lain tanpa perlu bertanya ke pemiliknya.
 
-Terakhir dirapikan: 2026-11-07.
+Terakhir dirapikan: 2026-12-01.
 
 ## Isi
 
 | Folder | Isi | Untuk apa |
 |---|---|---|
-| `obsidian-vault/` | 71 catatan Obsidian: `Proyek/`, `Pengetahuan/`, `Jurnal/`, `Hermes/`, `Referensi/`, `Arsip/`, plus `0-INDEX.md` | sumber tunggal pengetahuan semua proyek (JagoAI, Aiones Boards, Ebook, IYC 2026, PABW, Kas Payment, AquSmartPonik) |
+| `obsidian-vault/` | 112 catatan Obsidian: `Proyek/` (58), `Pengetahuan/` (21), `Jurnal/` (28), `Hermes/` (4), `Referensi/`, `Arsip/`, plus `0-INDEX.md` | sumber tunggal pengetahuan semua proyek (JagoAI Academy, Aiones Boards, jagoai-virtual, AISemut, PemdiLMS, AutoCashier, AquSmartPonik, Ebook Gemini, GrowACrabsForWar, IYC 2026, Kas Payment, MomotBot, Ngolab Get, PABW) |
 | `pabw-skill/` | Skill agen `pabw-praktikum` v4.3.0: `SKILL.md`, 8 berkas `references/`, 6 skrip `scripts/` | aturan menulis modul praktikum PABW Modul 0–12, lengkap dengan pitfall nyata |
 | `pabw-modul/` | Naskah `.md` Modul 00–06, PDF acuan, `_sumber_v2/` (naskah sumber), `_tools/` (skrip produksi), `referensi/` | contoh hasil + bahan mentah + skrip untuk melanjutkan Modul 07–12 |
 

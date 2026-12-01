@@ -7,7 +7,7 @@ tanggal: 2026-10-28
 
 # Panel Kroombox
 
-Platform deployment untuk semua site produksi. Empat akun, dipakai bergiliran menurut proyek.
+Platform deployment untuk semua site produksi. Tujuh akun, dipakai bergiliran menurut proyek.
 
 ## Isi lengkap (dipindah dari AGENTS.md 2026-10-28)
 
@@ -17,7 +17,8 @@ Platform deployment untuk semua site produksi. Empat akun, dipakai bergiliran me
 - **Akun 3**: `jagoai.business@gmail.com` (username "Jago AI", domain platform `momotbot.online`) — key `kp_live_<DISENSOR>` masih AKTIF, ada di `C:/Users/USER/.gemini/config/mcp_config.json` (entry `kroomboxpanel-mcp`) & antigravity history. Site: `awan` (awan.momotbot.online, tanpa rilis CI/CD) + `bicara` (bicara.momotbot.online, rilis ACTIVE 23 Sep 2026 commit `6798de7` "chore: sync local changes"). Key lama di config Hermes (`kp_live_<DISENSOR>`, `kp_live_<DISENSOR>`) sudah MATI (401).
 - **Akun BUMD (2026-10-02)**: `gzzzefan@gmail.com` — plan JS Community Starter (10 sites/9 DB/15.3 GB). Key API: `kp_live_<DISENSOR>` di `mcp/.env` (`KB_KEY_BUMD=`). Sites: `aionesboard` (`s_1790915455396_8x6iu`, `aionesboard.aiones.app`, Node.js port 5027, PM2 fork_mode, repo `Salmanridhwan/ApexPulse`), `landing-page_AionesBoard` (`s_1790908282951_joa4l`), `landing-page_AionesDocu` (`s_1790908559042_m9t90`), `landing-page_AionesCare` (`s_1790914197970_qw6ae`). DB: `bumd_aionesboard` (MySQL host 192.168.100.185:3310, user `sql_bumd`). Akun demo: `admin@gmail.com` / `123` & `user@gmail.com` / `123`.
 - **MCP endpoint**: `https://panel.kroombox.com/api/mcp/sse` (auth Bearer key). Terkonfigurasi di `agy` sebagai `kroomboxpanel-mcp`; dari Buffy/CLI pakai client standalone `C:\Salman\AI Agent\hermes-knowledge-export\agent-freebuff\mcp\mcp-client.js` → `KB_KEY=<key> node mcp-client.js <tool> '<argsJSON>'`.
-- **Gotcha panel**: deploy dengan `site_id` yang sudah ada = REDEPLOY (cek `list_sites` dulu); `&&` dilarang di `build_command`; terminal jail butuh `env PATH=...` untuk node/npm; health checker panel false-negative untuk site static.
+- **Di mesin Omarchy (2026-11-21)**: klien MCP dipindah dari partisi Windows ke vault `Pengetahuan/Perkakas/panel-mcp/` (`mcp-client.js`, `mcp-list-tools.js`, `mcp-client-file.js`, `tools.json`, `payload_*.json`), sedangkan nilai kuncinya sengaja DI LUAR vault: `~/.config/kroombox/panel-keys.env` (mode 600, berisi `KB_KEY` akun 1 dan `KB_KEY_BUMD`). Pembungkus praktis: `~/.local/bin/kb`, mis. `kb kroombox_list_sites '{}'`; untuk akun BUMD `KB_KEY_NAME=KB_KEY_BUMD kb ...`. Client ini stdlib-only, cukup `node`.
+- **Gotcha panel**: deploy dengan `site_id` yang sudah ada = REDEPLOY (cek `list_sites` dulu); `&&` dilarang di `build_command`; terminal jail butuh `env PATH=...` untuk node/npm; health checker panel false-negative untuk site static; tidak ada tool rename subdomain — ganti subdomain = hapus site lalu deploy ulang (2026-11-23).
 - **Token MCP di Hermes (3 November 2026)**: `AppData/Local/hermes/config.yaml` tidak menyimpan token, ia merujuk variabel `MCP_KROOMBOXPANEL_API_KEY`. Kalau variabel itu belum di-set di lingkungan Windows, Hermes mengirim teks placeholder apa adanya → panel membalas `401 Unauthorized API Token` dan perkakas `kroombox_*` **tidak termuat sama sekali** di sesi itu (tanpa pesan yang jelas). Isi ulang tanpa melewati chat: `powershell -NoProfile -ExecutionPolicy Bypass -File C:\Salman\PROJEK\aiones-boards\scripts\Set-kroombox-token.ps1` (masukan tersembunyi, disimpan sebagai variabel lingkungan User, mengetes `https://panel.kroombox.com/api/mcp/sse`, keluar `HTTP 200 — token diterima`, hanya menampilkan konfirmasi tersensor). Wajib restart Hermes: proses membaca lingkungan saat start. `manage_connections authorize` tidak menolong — server ini Bearer-SSE, bukan OAuth (`authorize` → 405 dari nginx).
 - **Sandbox & penjaga terminal (2026-11-02)**: `kroombox_execute_terminal_command` hanya satu perintah tunggal — sandbox menolak `&&`, `;`, `|`, `>` ("karakter shell terlarang") dan `grep` tidak masuk whitelist; micro-cooldown ±20 dtk per situs; tiga penolakan beruntun menjeda MCP `kroomboxpanel` ±60 dtk untuk semua tool-nya. Setelah ditolak, ganti alat (HTTP / `kroombox_get_cicd_history`), jangan ulang bentuk sama.
 - **Bukti rilis ACTIVE** diambil dari `kroombox_get_cicd_history` (`commit_sha` + `created_at` release/rollback): produksi bisa tertinggal berhari-hari tanpa terlihat — bandingkan dengan HEAD Git sebelum menyimpulkan "deploy terakhir sudah terbaru".
@@ -31,6 +32,13 @@ Platform deployment untuk semua site produksi. Empat akun, dipakai bergiliran me
 - Site academy: `jagoai-academy-api` di akun 1
 - Site boards: `s_1790915455396_8x6iu` di akun BUMD
 - Kunci API tidak pernah ditulis di vault, ada di `agent-freebuff/mcp/.env`
+
+## Akun tambahan (2026-11-23)
+
+- **bestari**: 6 site; `jagoroute` pindah ke sini dengan subdomain resmi `route.jagoai.dev`. Domain akun: `kolab.top`, `kii.lat`, `livinglabs.id`; `jagoai.dev` bisa dipakai setelah ditambahkan user (sebelumnya PRIVATE milik akun salman).
+- **AI Semut** (id `u_1793850641457`): paket JS Startup Pro s/d 2027-08-05; 3 site (`aisemut`, `awan` di `awan.momotbot.online`, `bicara` di `bicara.momotbot.online`), 1 DB `aisem_awan`. Key di `~/.config/kroombox/aisemut.env` (mode 600).
+- **PKM**: `jagobridge` (`s_1795422772788_2wcjf`, Node.js port 5033, Postgres `pkm_jagobridge`) dan `chat-sukamenak` (`s_1795416374538_xhgre`, Node.js port 5018, MySQL `pkm_chat_sukamen`).
+- Pemindahan 2026-11-23: `jagoroute` salman→bestari, `awan`+`bicara` salman→AI Semut, `jagobridge` salman→PKM. Akun salman sisa 11 site; DB orphan `jagoa_awan_db2` (352–360 KB) masih ada.
 
 ## Terkait
 

@@ -1,0 +1,494 @@
+=== kroombox_get_dashboard_summary ===
+Retrieve summary of tenant account: active sites, databases, subscriptions, storage usage and health status.
+
+=== kroombox_get_resource_usage ===
+Get real-time compute and system resource usage for tenant (RAM, CPU, Tasks, Disk Storage, Inodes) vs assigned plan limits.
+
+=== kroombox_list_sites ===
+List all web applications/sites owned by the tenant, including status, domain, framework, assigned port, and webroot.
+
+=== kroombox_get_site_details ===
+Get deep technical details for a specific site (PM2 daemon status, node/php version, env config, disk usage).
+  - site_id (wajib): string — Site identifier or ID
+
+=== kroombox_manage_site_process ===
+Manage site process lifecycle: start, stop, restart, or reload the PM2 application or PHP worker.
+  - site_id (wajib): string — Site identifier or ID
+  - action (wajib): string — Lifecycle action to perform
+
+=== kroombox_get_site_logs ===
+Retrieve runtime application logs (PM2 output/error) or deployment build logs for a site.
+  - site_id (wajib): string — Site identifier or ID
+  - type: string — Type of logs to retrieve
+  - lines: integer — Number of recent log lines to fetch (max 500)
+
+=== kroombox_delete_site ===
+Permanently delete a website, tearing down its PM2 process, Nginx vhost, and deleting its webroot directory. Requires confirmation (confirm: true / "yes") before execution.
+  - confirm: boolean — Safety Guardrail: Must be true (or "yes") to confirm deletion. If false/omitted, execution is rejected with CONFIRMATION_REQUIRED prompting the user for approval.
+  - confirm_name: string — Optional: name of the site to delete as explicit confirmation
+  - site_id (wajib): string — Site identifier (internal ID, site name, or subdomain FQDN) to delete
+  - delete_db: boolean — Whether to also delete linked database(s). Defaults to false (unlinks database without deleting it).
+
+=== kroombox_list_domains ===
+List primary system domains and custom domains connected to tenant websites.
+
+=== kroombox_add_custom_domain ===
+Attach a custom domain or subdomain to a site and trigger automatic Nginx vhost and SSL generation.
+  - site_id (wajib): string — Site ID to attach the domain to
+  - domain (wajib): string — Fully-qualified domain name (e.g., example.com or app.example.com)
+
+=== kroombox_verify_domain_dns_ssl ===
+Check DNS A/CNAME record propagation and verify SSL certificate status for a custom domain.
+  - site_id (wajib): string — Site ID
+  - domain (wajib): string — Domain name to verify
+
+=== kroombox_remove_custom_domain ===
+Detach a custom domain from a site and remove its SSL vhost configuration.
+  - confirm: boolean — Safety Guardrail: must be true (or "yes") after the user explicitly approved this action. Without it the call returns CONFIRMATION_REQUIRED and changes nothing.
+  - site_id (wajib): string — Site ID
+  - domain (wajib): string — Domain name to remove
+
+=== kroombox_set_primary_domain ===
+Make an attached own domain (BYOD) the primary address of its site: every other host, including the old *.kroombox.com subdomain, answers 301 to it. enabled=false turns it back into a plain alias.
+  - domain (wajib): string — Own domain already attached to a site (e.g., example.com)
+  - enabled (wajib): boolean — true = full move to this domain, false = back to alias
+
+=== kroombox_use_domain_for_site ===
+Serve a site on an ACTIVE own domain (Domain Saya) instead of its subdomain, in one step: the domain is attached (DNS, tunnel, www alias) and made primary. A site not deployed yet gets it on its first deploy; a deployed site redirects its subdomain (301) and is redeployed.
+  - domain (wajib): string — Own domain with status ACTIVE, not attached to another site (e.g., example.com)
+  - site_id (wajib): string — Site ID
+
+=== kroombox_list_databases ===
+List all MySQL and PostgreSQL databases created by tenant with usage metrics.
+  - site_id: string — Optional site ID filter
+
+=== kroombox_create_database ===
+Provision a new MySQL or PostgreSQL database with an isolated database user, strong password, and permissions.
+  - database_name (wajib): string — Database schema name (will be prefixed with tenant identifier)
+  - engine: string — Database engine type
+  - site_id: string — Optional site ID to associate with this database
+
+=== kroombox_get_database_credentials ===
+Get host, port, dbname, and username credentials for a database to inject into application .env.
+  - database_name (wajib): string — Database name
+
+=== kroombox_export_database_backup ===
+Export and backup a database to a compressed .sql file.
+  - database_name (wajib): string — Database name to dump
+  - engine: string
+
+=== kroombox_delete_database ===
+Drop an existing MySQL or PostgreSQL database and remove its dedicated user. Requires confirmation (confirm: true / "yes") before execution.
+  - confirm: boolean — Safety Guardrail: Must be true (or "yes") to confirm database drop. If false/omitted, returns CONFIRMATION_REQUIRED prompting the user for approval.
+  - confirm_name: string — Optional: exact database name as explicit confirmation
+  - database_name (wajib): string — Database name to delete
+  - engine: string
+
+=== kroombox_list_orphan_databases ===
+List MySQL databases the user still owns but no site uses anymore (kept after a site was deleted), with table count and size.
+
+=== kroombox_attach_orphan_database ===
+Attach a database without a site to one of the user's sites that has no database yet. Uses one database slot of the plan and writes the credentials into the site .env.
+  - site_id (wajib): string — Site ID or name to attach the database to
+  - database_name (wajib): string — Name of the database without a site (from kroombox_list_orphan_databases)
+
+=== kroombox_delete_orphan_database ===
+Permanently drop a database that no site uses anymore. Requires confirmation (confirm: true / "yes") before execution.
+  - confirm: boolean — Safety Guardrail: Must be true (or "yes") to confirm database drop. If false/omitted, returns CONFIRMATION_REQUIRED prompting the user for approval.
+  - confirm_name: string — Optional: exact database name as explicit confirmation
+  - database_name (wajib): string — Name of the database without a site to drop
+
+=== kroombox_import_database ===
+Import SQL statements or a .sql backup dump file into a tenant database.
+  - database_name (wajib): string — Database schema name or site identifier
+  - sql_content: string — Raw SQL statements to execute
+  - file_path: string — Server file path to a .sql dump to import
+  - engine: string
+
+=== kroombox_create_database_table ===
+Create a new table in a tenant database specifying column definitions or raw SQL.
+  - database_name (wajib): string — Database name or site identifier
+  - table_name (wajib): string — Name of the table to create
+  - columns: array — Column definitions
+  - sql: string — Optional raw CREATE TABLE SQL statement
+
+=== kroombox_list_database_tables ===
+List all tables and views in a tenant database.
+  - database_name (wajib): string — Database name or site identifier
+
+=== kroombox_execute_database_query ===
+Execute a safe SQL statement (SELECT, INSERT, UPDATE, DELETE, CREATE TABLE, DROP TABLE, ALTER TABLE) in an isolated tenant database. Supports dry_run simulation.
+  - database_name (wajib): string — Database name or site identifier
+  - query (wajib): string — SQL statement to execute
+  - dry_run: boolean — If true, safely simulates execution: runs EXPLAIN for SELECT statements, or executes inside an isolated transaction with immediate ROLLBACK for INSERT/UPDATE/DELETE without modifying data.
+
+=== kroombox_execute_terminal_command ===
+Execute a whitelisted shell command in the tenant POSIX jail/cgroups sandbox inside the site working directory (e.g. npm run build, php artisan migrate, composer install, git status, ls). Privileged commands and sudo are strictly prohibited.
+  - site_id (wajib): string — Site identifier where command should execute
+  - command (wajib): string — Whitelisted shell command string to run
+  - timeout_seconds: integer — Command execution timeout in seconds (max 300)
+
+=== kroombox_get_site_analytics ===
+Get web traffic and visitor analytics for a website: pageviews, unique visitors, visits, bounce rate, and average visit duration.
+  - site_id (wajib): string — Site identifier
+  - period: string — Time window
+
+=== kroombox_get_traffic_breakdown ===
+Get detailed analytics breakdown: top visited URLs, referrers (social media & search engines), visitor countries, and device types.
+  - site_id (wajib): string — Site identifier
+  - category: string — Category breakdown to retrieve
+
+=== kroombox_get_site_health ===
+Retrieve site uptime health metrics, HTTP response status distribution (2xx, 3xx, 4xx, 5xx) and error alerts.
+  - site_id (wajib): string — Site identifier
+
+=== kroombox_analyze_source_blueprint ===
+Pre-scan a Git repository URL or project archive to detect its framework (React, Next.js, Node.js, Laravel, etc.), package manager, recommended build and start commands.
+  - source_type: string
+  - git_url: string — Git repository HTTPS URL (or gitUrl / repoUrl)
+  - gitUrl: string — Alias for git_url
+  - git_branch: string — Branch name (or branch)
+  - branch: string — Alias for git_branch
+  - site_id: string — Optional existing site ID to inspect local project blueprint
+
+=== kroombox_deploy_new_site ===
+Trigger full autonomous deployment wizard for a new site: provisioning folder, cloning Git repo or unpacking archive, writing env variables, creating database (optional), installing dependencies, building, generating Nginx vhost, and launching daemon.
+  - name (wajib): string — Site name / subdomain slug (alphanumeric and dashes)
+  - framework: string — Application framework
+  - source_type: string
+  - git_url: string — Git repository URL (required if source_type=git)
+  - git_branch: string
+  - git_token: string — Optional GitHub PAT token for private repository import
+  - archive_base64: string — Base64-encoded zip archive (< 25MB) containing project source files
+  - upload_id: string — Staged upload ID from kroombox_upload_site_archive (for archives > 25MB)
+  - local_archive_path: string — Absolute path on server to an existing .zip project archive
+  - subdomain: string — Desired full subdomain (e.g. mysite.kroombox.com). If omitted, automatically derived.
+  - build_command: string — Custom build command (e.g. npm run build)
+  - start_command: string — Custom start command or entrypoint (e.g. npm start or dist/index.js)
+  - build_workdir: string — Working directory inside repo for monorepos
+  - env_variables: object — Key-value pairs for application .env file
+  - create_database_name: string — Optional: name of database to create and bind
+  - custom_domain: string — Optional: custom domain to bind
+  - backend_enabled: boolean — Optional: enable Node.js backend layer for fullstack apps
+  - backend_dir: string — Optional: subdirectory for backend server
+  - exposure_mode: string — Backend routing mode: "path" (recommended, same-origin gateway e.g. domain.com/api, zero CORS) or "subdomain" (dedicated subdomain e.g. api-name.domain.com).
+  - api_prefix: string — URL path prefix for backend in path mode (default: /api)
+  - site_id: string — Optional: existing site ID to redeploy or retry
+  - dry_run: boolean — If true, simulates deployment: validates quota, framework compatibility, subdomain availability, and configuration without creating database records or starting daemons.
+
+=== kroombox_upload_site_archive ===
+Stage or upload project zip archive in chunks or from a local server path (>25MB). Returns an upload_id for kroombox_deploy_new_site.
+  - file_path: string — Absolute path on server/NAS to an existing .zip archive
+  - chunk_base64: string — Base64 encoded binary chunk for multi-part upload (at most 8 MB of binary per chunk)
+  - upload_id: string — Upload session ID (optional for first chunk or file_path; required for subsequent chunks)
+  - chunk_index: integer — 0-based index of current chunk
+  - total_chunks: integer — Total number of chunks expected
+  - file_name: string — Name of the zip file (e.g. project.zip)
+  - file_size: integer — Total file size in bytes
+
+=== kroombox_validate_deployment ===
+Pre-flight validation check before deployment. Verifies tenant quota, framework eligibility, storage availability, database limits, and subdomain availability without modifying system state.
+  - name (wajib): string — Site name / subdomain slug to validate
+  - framework: string — Target framework
+  - subdomain: string — Desired full subdomain (optional)
+  - create_database: boolean — Whether a MySQL database will be created for this site
+  - estimated_storage_mb: number — Estimated storage needed in megabytes
+
+=== kroombox_diagnose_site ===
+Autonomous troubleshooting tool for diagnosing application errors, PM2 crashes, Auto-Recovery Limit Reached states, port connectivity, and build/runtime log failures.
+  - site_id (wajib): string — Site identifier or site name to diagnose
+
+=== kroombox_get_deployment_status ===
+Poll real-time progress and logs of an active or recent deployment pipeline.
+  - site_id (wajib): string — Site identifier
+
+=== kroombox_list_files ===
+List files and directories inside a site webroot with pagination, sizes, and modification dates.
+  - site_id (wajib): string — Site identifier
+  - path: string — Relative path within the site directory
+  - page: integer — Page number for pagination
+  - limit: integer — Number of items per page (default 50, max 200)
+
+=== kroombox_read_file_content ===
+Read the text content of a file located within a site directory (e.g. package.json, .env, index.js, vite.config.ts).
+  - site_id (wajib): string — Site identifier
+  - file_path (wajib): string — Relative file path inside the site
+
+=== kroombox_write_file_content ===
+Write or update the text content of a file within a site directory with strict path traversal protection.
+  - site_id (wajib): string — Site identifier
+  - file_path (wajib): string — Relative file path inside the site
+  - content (wajib): string — Full text content to save
+
+=== kroombox_create_file_or_folder ===
+Create a new empty file or new directory in the site webroot.
+  - site_id (wajib): string — Site identifier
+  - target_path (wajib): string — Relative path for the new item
+  - type: string
+
+=== kroombox_rename_file ===
+Rename a file or directory within the site workspace.
+  - site_id (wajib): string — Site identifier
+  - old_path (wajib): string — Current relative path
+  - new_name (wajib): string — New filename or directory name
+
+=== kroombox_copy_file ===
+Copy a file or directory to another location within the site directory.
+  - site_id (wajib): string — Site identifier
+  - source_path (wajib): string — Source relative path
+  - destination_path (wajib): string — Destination relative path
+
+=== kroombox_move_file ===
+Move a file or directory to another folder within the site directory.
+  - site_id (wajib): string — Site identifier
+  - source_path (wajib): string — Source relative path
+  - destination_path (wajib): string — Destination relative path
+
+=== kroombox_delete_file ===
+Permanently delete a file or directory within the site directory. Requires confirmation (confirm: true / "yes") before execution.
+  - confirm: boolean — Safety Guardrail: Must be true (or "yes") to confirm permanent file/folder deletion. If false/omitted, returns CONFIRMATION_REQUIRED prompting user for approval.
+  - confirm_name: string — Optional: target path confirmation string
+  - site_id (wajib): string — Site identifier
+  - target_path (wajib): string — Relative path of the item to delete
+
+=== kroombox_get_git_status ===
+Inspect the Git status of a site: current branch, commit hash, tracked remote, and list of uncommitted/modified files.
+  - site_id (wajib): string — Site identifier
+
+=== kroombox_git_pull_latest ===
+Pull latest commits from remote Git repository and optionally rebuild/restart the application.
+  - site_id (wajib): string — Site identifier
+  - rebuild: boolean — Automatically run build & restart if pull succeeds
+
+=== kroombox_git_switch_branch ===
+Switch the site repository to a different Git branch.
+  - site_id (wajib): string — Site identifier
+  - branch (wajib): string — Target branch name
+
+=== kroombox_git_view_commit_logs ===
+View recent Git commit history for a site repository.
+  - site_id (wajib): string — Site identifier
+  - limit: integer — Number of commits to return
+
+=== kroombox_git_discard_changes ===
+Discard all uncommitted local modifications and restore working tree to clean HEAD state.
+  - confirm: boolean — Safety Guardrail: must be true (or "yes") after the user explicitly approved this action. Without it the call returns CONFIRMATION_REQUIRED and changes nothing.
+  - site_id (wajib): string — Site identifier
+
+=== kroombox_list_active_services ===
+List microservices and SaaS add-ons available for tenant (AI Proxy, WhatsApp Bot gateway, etc.).
+
+=== kroombox_get_ai_service_keys ===
+Get status and usage of tenant AI proxy access keys for LLM API access.
+
+=== kroombox_create_ai_service_key ===
+Generate a new AI Proxy API key for tenant LLM consumption.
+  - label (wajib): string — Description or application label for this AI key
+
+=== kroombox_get_whatsapp_session_status ===
+Check connectivity status of user WhatsApp bot gateway (Connected, Needs QR Scan, Disconnected).
+
+=== kroombox_restart_whatsapp_service ===
+Restart the WhatsApp bot background instance for tenant.
+
+=== kroombox_get_subscription_info ===
+Get current hosting subscription plan, active status, expiration date, and quota limits.
+  - status: string — Filter subscriptions by status (default ACTIVE). Use ALL to inspect past history.
+
+=== kroombox_list_available_plans ===
+List public hosting tiers and compute upgrade options with pricing and resource limits.
+
+=== kroombox_list_invoices ===
+List billing invoices, order history, and payment statuses with pagination.
+  - page: integer — Page number for pagination
+  - limit: integer — Number of invoices per page (default 10, max 50)
+  - status: string — Filter by payment status
+
+=== kroombox_create_payment_order ===
+Create a new invoice/payment order for plan renewal or upgrade via Kroomoney gateway.
+  - plan_id (wajib): string — Plan identifier to subscribe or upgrade to
+  - period_months: integer
+
+=== kroombox_search_user_manual ===
+Search official KolabPanel documentation and user guides for technical walkthroughs, SSL, deployment guides, and troubleshooting tips.
+  - query (wajib): string — Search keyword or question
+
+=== kroombox_get_manual_topic ===
+Retrieve full Markdown content of an official documentation article or manual guide.
+  - slug (wajib): string — Guide topic slug or identifier
+
+=== kroombox_list_tickets ===
+List support tickets created by tenant with pagination and status filter.
+  - status: string — Filter tickets by status
+  - page: integer — Page number
+  - limit: integer — Number of tickets per page (default 10, max 50)
+
+=== kroombox_get_ticket_details ===
+Get full message thread and attachments for a specific support ticket.
+  - ticket_id (wajib): string — Ticket identifier
+
+=== kroombox_create_support_ticket ===
+Submit a new customer support ticket to KolabPanel technical assistance team.
+  - subject (wajib): string — Ticket summary / subject
+  - category: string
+  - message (wajib): string — Detailed description of the issue or request
+  - priority: string
+
+=== kroombox_reply_support_ticket ===
+Send a reply message in an active support ticket conversation.
+  - ticket_id (wajib): string — Ticket identifier
+  - message (wajib): string — Reply text
+
+=== kroombox_get_user_profile ===
+Get tenant account profile details: username, email, 2FA status, and default domain.
+
+=== kroombox_update_user_profile ===
+Update user profile display name or phone number.
+  - name: string — Display name
+  - phone: string — Phone number
+
+=== kroombox_list_api_tokens ===
+List active API and MCP tokens created by tenant.
+
+=== kroombox_create_api_token ===
+Create a new API / MCP token with granular scope permissions.
+  - name (wajib): string — Token name (e.g. Claude Desktop Agent)
+  - scopes (wajib): array — Array of scopes (e.g. ["sites:read", "files:read"] or ["*:*"])
+
+=== kroombox_revoke_api_token ===
+Revoke an existing API / MCP token immediately.
+  - confirm: boolean — Safety Guardrail: must be true (or "yes") after the user explicitly approved this action. Without it the call returns CONFIRMATION_REQUIRED and changes nothing.
+  - token_id (wajib): string — Token ID to revoke
+
+=== kroombox_get_cicd_config ===
+Retrieve CI/CD pipeline configuration for a site, including connected stages, DAG layout edges, node positions, and trigger settings.
+  - site_id (wajib): string — Site identifier or ID
+
+=== kroombox_update_cicd_config ===
+Update CI/CD pipeline configuration for a site: enable/bypass stages ("bongkar pasang node"), update DAG layout coordinates, reconciliation mode, or trigger options.
+  - site_id (wajib): string — Site identifier or ID
+  - connected_stages: array — Array of active stages (e.g. ["trigger", "source", "install", "build", "cascade", "reload", "health"])
+  - pipeline_config: object — Full pipeline layout object including edges, node_positions, git_reconcile_mode, and trigger_config
+
+=== kroombox_get_cicd_status ===
+Get real-time execution status of the CI/CD pipeline for a site: running state, active stage, stages status list, recent logs chunk, and latest release ID.
+  - site_id (wajib): string — Site identifier or ID
+
+=== kroombox_get_cicd_history ===
+Get deployment and release history for a site, including commit short SHA, commit messages, deployer, and release status.
+  - site_id (wajib): string — Site identifier or ID
+  - limit: number — Maximum releases to return
+
+=== kroombox_run_cicd_pipeline ===
+Trigger asynchronous execution of the CI/CD pipeline for a site: pulls Git source, runs dependencies installation, executes build command, performs monorepo cascade deploy, reloads PM2, and runs health check.
+  - site_id (wajib): string — Site identifier or ID
+  - branch: string — Optional target Git branch to deploy
+  - force_reset: boolean — Optional: hard reset local working tree to remote HEAD before pull
+  - custom_build_command: string — Optional override for build command: one command such as npm run build, no shell operators (&&, ;, |, parentheses). Backend restarts run in the cascade/reload stages, not here.
+  - stages_to_run: array — Optional list of stages to run (e.g. ["build", "reload"])
+  - dry_run: boolean — If true, validates site pipeline configuration without executing commands
+  - wait_for_completion: boolean — If true, waits for pipeline execution to complete (polling up to 120s) and returns the final build/deployment result instead of returning immediately with IN_PROGRESS.
+
+=== kroombox_rollback_release ===
+Rollback a site to a previous release atomically, swapping symlinks/releases, updating database state, and restarting PM2. Requires confirmation (confirm: true).
+  - confirm: boolean — Mandatory confirmation flag: must be true to execute rollback
+  - confirm_name: string — Optional: release ID repeated to confirm
+  - site_id (wajib): string — Site identifier or ID
+  - release_id (wajib): string — Target release ID to roll back to
+
+=== kroombox_list_feature_flags ===
+List evaluated feature flags for the current tenant/user, or all flags with targeting rules if admin.
+  - evaluate_only: boolean — If true, returns map of boolean flags evaluated for caller. If false and caller is Admin, returns full flag definitions.
+
+=== kroombox_list_cron_jobs ===
+List the scheduled tasks (cron jobs) of a site with schedule, command, next run, last status, and the plan limit.
+  - site_id (wajib): string — Site ID (from kroombox_list_sites)
+
+=== kroombox_create_cron_job ===
+Create a scheduled task that runs a command in the site folder on a 5-field cron schedule (time zone Asia/Jakarta).
+  - site_id (wajib): string — Site ID (from kroombox_list_sites)
+  - name (wajib): string — Short task name (max 120 characters)
+  - schedule (wajib): string — 5-field cron expression, e.g. "*/15 * * * *"
+  - command (wajib): string — Command to run inside the site folder, e.g. "php artisan schedule:run"
+  - timeout_sec: number — Optional maximum run time in seconds
+  - enabled: boolean — Optional, default true
+
+=== kroombox_update_cron_job ===
+Change a scheduled task: name, schedule, command, timeout, or pause/resume it with enabled. Only the given fields change.
+  - site_id (wajib): string — Site ID (from kroombox_list_sites)
+  - job_id (wajib): string — Task ID (from kroombox_list_cron_jobs)
+  - name: string — New task name
+  - schedule: string — New 5-field cron expression
+  - command: string — New command
+  - timeout_sec: number — New maximum run time in seconds
+  - enabled: boolean — false pauses the task, true resumes it
+
+=== kroombox_delete_cron_job ===
+Delete a scheduled task and its run history. Needs the user's explicit approval (confirm: true).
+  - confirm: boolean — Safety Guardrail: must be true (or "yes") after the user explicitly approved this action. Without it the call returns CONFIRMATION_REQUIRED and changes nothing.
+  - site_id (wajib): string — Site ID (from kroombox_list_sites)
+  - job_id (wajib): string — Task ID
+
+=== kroombox_run_cron_job ===
+Run a scheduled task once now, outside its schedule. Check the result with kroombox_list_cron_runs.
+  - site_id (wajib): string — Site ID (from kroombox_list_sites)
+  - job_id (wajib): string — Task ID
+
+=== kroombox_list_cron_runs ===
+List the recent runs of a scheduled task with start time, duration, exit code and output tail.
+  - site_id (wajib): string — Site ID (from kroombox_list_sites)
+  - job_id (wajib): string — Task ID
+  - limit: number — Number of runs, 1-50 (default 20)
+
+=== kroombox_list_site_backups ===
+List the backups and restores of a site, the manual backup quota, retention and storage used.
+  - site_id (wajib): string — Site ID (from kroombox_list_sites)
+
+=== kroombox_create_site_backup ===
+Start a manual backup of the site files and its databases. Runs in the background; follow it with kroombox_list_site_backups.
+  - site_id (wajib): string — Site ID (from kroombox_list_sites)
+  - label: string — Optional label (max 120 characters)
+  - format: string — Optional archive format
+
+=== kroombox_restore_site_backup ===
+Restore a ready backup. in_place overwrites the live files/databases; new_folder restores files beside the site. Needs the user's explicit approval (confirm: true).
+  - confirm: boolean — Safety Guardrail: must be true (or "yes") after the user explicitly approved this action. Without it the call returns CONFIRMATION_REQUIRED and changes nothing.
+  - site_id (wajib): string — Site ID (from kroombox_list_sites)
+  - backup_id (wajib): string — Backup ID (from kroombox_list_site_backups)
+  - mode: string — Default in_place
+  - files: boolean — Restore the site files
+  - paths: array — Optional: only these paths inside the site
+  - databases: array — Database names in the backup to restore (in_place only)
+
+=== kroombox_delete_site_backup ===
+Delete a site backup permanently. Needs the user's explicit approval (confirm: true).
+  - confirm: boolean — Safety Guardrail: must be true (or "yes") after the user explicitly approved this action. Without it the call returns CONFIRMATION_REQUIRED and changes nothing.
+  - site_id (wajib): string — Site ID (from kroombox_list_sites)
+  - backup_id (wajib): string — Backup ID
+
+=== kroombox_list_site_releases ===
+List the last 15 deployments of a site (every deploy type) with commit, source, which one is live and which can still be restored.
+  - site_id (wajib): string — Site ID (from kroombox_list_sites)
+
+=== kroombox_activate_site_release ===
+Make an earlier deployment live again (switches the live release and reloads the app). Needs the user's explicit approval (confirm: true).
+  - confirm: boolean — Safety Guardrail: must be true (or "yes") after the user explicitly approved this action. Without it the call returns CONFIRMATION_REQUIRED and changes nothing.
+  - site_id (wajib): string — Site ID (from kroombox_list_sites)
+  - release_id (wajib): string — Release ID (from kroombox_list_site_releases)
+
+=== kroombox_redeploy_site ===
+Deploy the site again from its current source (rebuild and restart). Refused while another deploy of the site is running.
+  - site_id (wajib): string — Site ID (from kroombox_list_sites)
+  - migrate_db: boolean — Laravel: run database migrations during the deploy
+
+=== kroombox_list_env_variables ===
+List the environment variable names of a site (.env, or .env.example when there is no .env) and whether each has a value. Values are never returned.
+  - site_id (wajib): string — Site ID (from kroombox_list_sites)
+  - subdir: string — Optional subfolder that holds the app (e.g. "backend")
+
+=== kroombox_update_env_variables ===
+Set or add environment variables in the site .env (other lines are kept). Redeploy or restart the site for the app to read them.
+  - site_id (wajib): string — Site ID (from kroombox_list_sites)
+  - variables (wajib): array — Variables to set
+  - env_path: string — Optional env file inside the site, default ".env" (e.g. "backend/.env")
+

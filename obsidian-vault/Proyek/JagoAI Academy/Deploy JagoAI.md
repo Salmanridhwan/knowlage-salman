@@ -93,6 +93,17 @@ Upload kecil lewat CDN Kroombox. Batas nginx CDN 1 MB, jadi zip lebih besar akan
 
 ## Riwayat singkat
 
+Rilis 2026-11-12 malam: commit `e2bd3ff` (peran mitra + progres peserta + dashboard insight +
+ekspor data) dan `0250c01` (akun peran mitra tidak dihitung sebagai peserta). Release
+`rel_1794494650815_878ay` lalu release kedua setelah perbaikan; keduanya ACTIVE, health
+`{"status":"ok","db":true}`. Nota: `kroombox_run_cicd_pipeline` lewat `mcp-client.js` harus dijalankan
+dengan stdin `/dev/null` (lewat subprocess), kalau dijalankan sebagai background shell menjawab
+`stdin is not a tty` walau pipeline tetap berjalan.
+
+Rilis 2026-11-19: commit `596fbd6` (JagoAI Pay, hub pembayaran multi-app), release
+`rel_1795089341003_ntpzk`. Install dan build dilewati pipeline karena perubahannya hanya di server.
+Reload 119 dtk, health `{"status":"ok","db":true}`. Detail: [[Kas Payment Service]].
+
 Storage panel pernah 5,39 GB dan sekarang 669 MB setelah kurasi. Sisa isu adalah hitungan tasks cgroup yang di atas kuota, bukan masalah tenant.
 
 ## Kamera dan kiosk

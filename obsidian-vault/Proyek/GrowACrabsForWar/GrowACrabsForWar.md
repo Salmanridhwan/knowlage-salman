@@ -11,7 +11,7 @@ Game Roblox idle gacha tentang kepiting untuk perang. Genre: idle clicker + gach
 
 ## Lokasi & toolchain
 
-- Folder proyek: `C:\Salman\PROJEK\RobloxGames\firstgame`
+- Folder proyek: `C:\Salman\PROJEK\RobloxGames\firstgame` (Windows, lama). Di Linux sejak 2026-11-24: `~/Projects/Game/RobloxGames/roblox-firstgame`, dokumen desain di `~/Projects/Game/RobloxGames/roblox-konsep`
 - File place (build): `rbx/firstgame.rbxlx`
 - AutoSave Studio: `%LOCALAPPDATA%\Roblox\RobloxStudio\AutoSaves\firstgame_AutoRecovery_0.rbxl`
 - Toolchain: Rojo 7.7.0
@@ -361,6 +361,15 @@ Bonus rebirth kehilangan komponen kenaikan:
 
 DebugCommand ter-publish = exploit:
   RemoteEvent GiveGold/dll harus hanya ada saat RunService:IsStudio() di server.
+
+## Pindah ke Linux dan perbaikan balance skill (2026-11-24, Claude Code)
+
+- Toolchain di `mise.toml`: rojo 7.7.0, luau, stylua, selene. Uji offline: `python3 tests/offline/run_combat.py`, `run_tower.py`, `run_onboarding.py` (luau Linux).
+- Studio lewat Vinegar Flatpak, place id `102115031390106`, sinkron disk ke Studio `tools/serve-sync.sh` (:8765), MCP Studio `tools/studio-mcp.sh`. Studio tidak kuat di RAM 5 GB dan dihapus total 2026-11-26.
+- Commit: `21b4512` setup Linux, `b37c946` Judgment A/B dihitung dari pukulan biasa crab (1,34× dan 0,84×, rata 1,3 dan 1,7 pukulan lv5 sampai 150) + Steadfast jadi pengurang damage, `d368dd6` Resilience (Grit_B) potong 40% di atas 2% HP plus +10% HP, Steadfast potong 60% di atas 2%, `6efa4f0` Whirlwind_A burst 8 → 7.
+- `run_combat.py` cek 11: ke-50 skill harus berefek dan dalam batas kalibrasi di lv10, lv60, lv150. Terbukti menangkap angka lama Whirlwind.
+- Sheet "Skill Database" disamakan dengan GDD. Sumber angka sebenarnya tetap `Config.luau`.
+- Belum dikerjakan (butuh Studio): cek place "Modified 9:57" dari sesi crash, hapus `Script.TestHarness`, uji balance di Play, uji armor dengan pemain, save place. Rincian di `HANDOFF_scripting.md` §10.10.
 
 ## Terkait
 

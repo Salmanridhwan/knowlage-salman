@@ -21,6 +21,111 @@ berikutnya). Diturunkan dari modul Duitku milik jamy ([[Paket Webinar Berbayar]]
 Kunci Duitku produksi hanya hidup di sini; proyek lain memanggil API, tidak pernah
 menyentuh Duitku langsung. Ambisi pemilik: platform pembayaran semua jualan.
 
+## Status pekerjaan (2026-11-12)
+
+Fase 1 dimulai, bukan lagi sekadar kontrak. Worktree
+`C:\Salman\PROJEK\JagoAISchool-payhub`, branch `feat/jagoai-pay` dari `main`
+commit `feb3346`. Alasan branch terpisah: jamy live dipakai kolaborasi DigiUP dan
+`main` adalah jalur rilis CI/CD panel Kroombox (site `s_1786357051300_jagoai`),
+jadi `main` tidak disentuh dan pipeline tidak dijalankan selama fase ini.
+
+Dua batasan ditetapkan pada tanggal ini:
+
+- Tabel `pay_*` dibuat lewat skrip migrasi manual, `SCHEMA_VERSION` TIDAK
+  dinaikkan. `server/db/init.ts` baris 206-217 melempar error saat boot dengan
+  `NODE_ENV=production` bila versi skema naik tanpa `ALLOW_SCHEMA_MIGRATION=true`,
+  artinya push ke `main` bisa mematikan academy.jagoai.dev.
+- `duitkuChannels.ts` (dipakai checkout webinar live) hanya disentuh bila
+  `npm run test:e2e:duitku` hijau sebelum dan sesudah.
+
+Dokumentasi dua lapis yang perlu dibaca bersamaan: kontrak hub di catatan ini
+(belum dikoding) dan rencana integrasi Duitku di repo
+`docs/PLAN_DUITKU_PAYMENT_GATEWAY.md` (525 baris, sudah dieksekusi sebagai
+`SCHEMA_VERSION` 45, berisi §9 ekstensi dan §12 daftar file rujukan).
+Rencana kerja fase 1: `.hermes/plans/2026-11-12_0929-jagoai-pay-fase1.md`.
+
+### Hasil fase 1 (2026-11-12, terverifikasi di mesin lokal)
+
+Modul `server/jagoai-pay/` sudah ada dan berjalan, dimount di `server/index.ts` sebagai
+`/api/jagoai-pay/v1/*`, cron 60 detik aktif. Tabel `pay_apps` / `pay_charges` /
+`pay_webhook_deliveries` dibuat lewat `runOnce('060_jagoai_pay')` di `applyAlways`
+(`server/db/init/postSchema.ts`), bukan lewat bump `SCHEMA_VERSION` — jadi tidak ada risiko
+penolakan boot di produksi. Skrip manual: `scripts/migrate-jagoai-pay.ts`.
+
+Yang terbukti dengan uji nyata di lokal (server hidup, DB `localhost:5434`):
+
+- `POST /v1/charges` 201 PENDING, panggilan ulang 200 dengan payId sama (idempoten).
+- Nominal di bawah floor ditolak 400 `validation`.
+- Bukti transfer 1x1 PNG: PENDING ke REVIEW, `decision approve` ke PAID dengan `paidAt` terisi.
+- Callback Duitku: signature salah 401, signature benar 200 `SUCCESS` dan charge jadi PAID,
+  callback ganda 200 tanpa event kedua.
+- Cron kedaluwarsa: charge PENDING dengan `expiresAt` lampau jadi EXPIRED plus event
+  `charge.expired`.
+- Webhook keluar: 5 event terkirim ke penerima tiruan, semua `DELIVERED`, dan HMAC
+  `t=,v1=` diverifikasi ulang terpisah di Python (cocok semua). Replay delivery 200.
+- `npx tsc --noEmit` bersih, `npx vitest run` 592/592 lulus (6 di antaranya uji tanda tangan baru).
+
+Uji itu sekarang bisa diulang satu perintah: `npm run test:e2e:jagoai-pay`
+(`scripts/e2e-jagoai-pay.ts`). Skripnya mendaftarkan app sementara, menyalakan penerima webhook di
+port acak, memeriksa 10 hal (401 tanpa kunci, create 201, idempoten, floor nominal, proof ke REVIEW,
+approve ke PAID, callback salah 401 / benar SUCCESS / ganda 200, 5 webhook dengan HMAC cocok, cron
+kedaluwarsa, replay delivery), lalu menghapus data ujinya sendiri. Dijalankan dua kali, lulus
+10/10 keduanya, sisa baris di `pay_charges`/`pay_webhook_deliveries` nol sesudahnya.
+
+Yang BELUM teruji dan alasannya: panggilan nyata ke Duitku (inquiry/create) tidak bisa diuji
+karena mesin lokal tidak punya `DUITKU_MERCHANT_CODE`/`DUITKU_API_KEY` (tidak ada di `.env`,
+tidak ada di `app_settings`), sehingga `npm run test:e2e:duitku` juga tidak bisa dijalankan.
+Akibatnya `GET /v1/channels` di lokal hanya berisi `manual-transfer`. Uji sandbox harus
+dikerjakan di mesin yang punya kredensial.
+
+Catatan lingkungan: DB jamy adalah container Docker `jagoai_postgres` (Docker Desktop harus
+hidup). `.env` tidak ikut worktree baru, jadi harus disalin dari worktree utama sebelum
+menjalankan server.
+
+### Jalur gateway diuji dengan tiruan sandbox Duitku (2026-11-12)
+
+Karena mesin lokal tidak punya kredensial Duitku, jalur inquiry/channel/poll diuji terhadap
+tiruan API Duitku yang ikut di repo: `scripts/mock-duitku.ts` (port 4998, memeriksa tanda
+tangan inquiry, transactionStatus, dan getpaymentmethod persis rumus resmi). Hasil nyata:
+
+- `GET /v1/channels` membaca dari "akun" tiruan (SP/BR/OV), bukan katalog cadangan, dan
+  pengelompokan benar (SP=qris, BR=bank).
+- Create QRIS mengembalikan `payMethod.qrisString` (payload EMVCo), create VA mengembalikan
+  `payMethod.vaNumber`.
+- `expiresInSeconds: 7200` untuk QRIS dijepit jadi `expiryPeriod: 60` menit saat dikirim ke
+  Duitku (batas QRIS 3600 detik menurut kontrak).
+- Callback bertanda tangan melunasi tagihan, dan poll status menyelamatkan tagihan yang
+  callback-nya hilang (tandai lunas di tiruan, lalu GET setelah ambang 60 detik).
+
+Satu perintah: `npm run test:e2e:jagoai-pay-sandbox` (butuh tiruan hidup + server diarahkan
+ke tiruan). Skripnya juga bisa dipakai untuk sandbox Duitku ASLI: kalau tiruan tidak hidup,
+pemeriksaan yang bergantung pada tiruan dilewati dan yang diverifikasi adalah channel akun asli
+plus create charge (paymentUrl/reference sungguhan), yang sekaligus membuktikan merchant code
+dan API key sandbox benar.
+
+Cara menguji sandbox asli (kredensial diisi sendiri oleh pemilik, jangan lewat chat):
+isi `DUITKU_BASE_URL=https://sandbox.duitku.com`, `DUITKU_MERCHANT_CODE`, `DUITKU_API_KEY` di
+`.env`, jalankan `npm run server`, lalu `npm run test:e2e:jagoai-pay-sandbox`. Kalau channel
+sandbox habis masa berlaku, hub akan menolak dengan `channel_unavailable` dan itu memang
+perilaku yang benar.
+
+### Alat operasional app (2026-11-12)
+
+Pendaftaran dan perawatan app tidak perlu SQL manual lagi:
+
+```
+npm run pay:apps -- --daftar
+npm run pay:apps -- --daftar-app <code> "<Nama>" [--webhook-url <url>] [--channels SP,BR]
+npm run pay:apps -- --putar-kunci <code>
+npm run pay:apps -- --set-webhook <code> <url>
+npm run pay:apps -- --set-channel <code> "SP,BR"      (kosong = semua channel akun)
+npm run pay:apps -- --nonaktifkan <code> / --aktifkan <code>
+```
+
+Kunci API dan webhook secret hanya dicetak sekali, database menyimpan hash-nya saja. Kehilangan
+kunci berarti `--putar-kunci` (kunci lama langsung mati). Terbukti diuji: app berstatus DISABLED
+ditolak 401 oleh `apiKeyAuth`, setelah `--aktifkan` kembali 200.
+
 ## Keputusan inti yang sudah disepakati (brainstorm 2026-11-02)
 
 1. **Model C0: hub di jamy** (diputuskan 2026-11-02), dengan seam ekstraksi ke
@@ -419,7 +524,94 @@ berubah.
    error (`channel_unavailable`), tanpa tabel angka fee yang cepat basi.
 6. ~~Closing bulanan~~ **DIPUTUSKAN: hari terakhir tiap bulan**, laporan rekonsiliasi
    ledger-vs-payout terbit tiap tanggal 1, 06:00 WIB (zona waktu kontrak: tetap WIB).
+7. ~~Email 5 pertanyaan ke CS Duitku~~ **DIPUTUSKAN 2026-11-18: tidak dikirim.** Pemilik
+   memilih jalan tanpa konfirmasi CS. Risiko yang diterima: klausul pemberitahuan jenis
+   produk baru di ToS tidak dipenuhi secara tertulis (lihat [[Risiko Pembekuan Duitku]]).
+   Mitigasi tersisa: produk proyek lain tetap bermerek JagoAI dan sejenis dengan yang
+   terdaftar (jasa edukasi/digital).
+
+### Callback tunggal (2026-11-18)
+
+Semua app memakai SATU URL callback Duitku: `https://academy.jagoai.dev/api/payments/duitku/callback`.
+`service.ts` mengirim URL itu sebagai `callbackUrl` tiap tagihan, dan handler lama di
+`payments.routes.ts` memilah berdasarkan awalan `merchantOrderId`: `pym_` diserahkan ke
+`tanganiCallback()` JagoAI Pay (pemilik transaksi dibaca dari `pay_charges.appCode`, lalu webhook
+dikirim ke app itu), `trx_*` lanjut ke alur jamy lama tanpa perubahan. Endpoint
+`/api/jagoai-pay/v1/duitku/callback` tetap hidup sebagai jaring pengaman. Ini mengubah keputusan
+lama "payments.routes.ts jalan sebagai adanya": yang ditambah hanya satu cabang di awal handler.
+Rencana: `.hermes/plans/2026-11-18_callback-tunggal-jagoai-pay.md`.
+
+Hasil uji 2026-11-18 (lokal, tiruan Duitku, server di port 3006 karena 3000 terpakai):
+`tsc --noEmit` bersih, vitest 592/592, `e2e:jagoai-pay` 10/10, `e2e:jagoai-pay-sandbox` 6/6,
+`e2e:duitku` (alur lama `trx_crs_`) lulus A-D, dan salinan sementara dua skrip e2e JagoAI Pay
+yang mengirim callback ke URL tunggal juga lulus 10/10 dan 6/6. Belum diuji: Duitku sandbox asli.
+
+### Rilis produksi (2026-11-19)
+
+JagoAI Pay sudah live di `https://academy.jagoai.dev/api/jagoai-pay/v1/*`. Seluruh kerja fase 1
+dan callback tunggal digabung jadi satu commit `596fbd6`, di-rebase ke `main` (34 commit di depan,
+tanpa konflik), lalu di-push `4805789..596fbd6`. `columnCase.generated.ts` diregenerasi setelah
+rebase, isinya hanya penambahan.
+
+Gerbang sebelum push (lokal, server port 3006 + tiruan Duitku): `tsc --noEmit` bersih, vitest
+600/600, `e2e:jagoai-pay` 10/10, `e2e:jagoai-pay-sandbox` 6/6, `e2e:duitku` A-D lulus.
+
+Pipeline `rel_1795089341003_ntpzk`: source 7,8 dtk, install/build/cascade dilewati, reload 119 dtk,
+health sukses. Sesudahnya `/health` = `{"status":"ok","db":true}`, beranda 200, dan
+`GET /v1/channels` tanpa kunci membalas 401 `unauthorized`.
+
+Belum dikerjakan: mendaftarkan app di DB produksi. Jalankan sendiri di terminal panel site
+jagoai (kunci hanya dicetak sekali), contohnya untuk AutoCashier:
+`npx tsx scripts/jagoai-pay-apps.ts --daftar-app autocashier "AutoCashier" --webhook-url <url> --channels SP`.
+
+Catatan sampingan: log uji menampilkan `[PG CASE] 1 kolom tidak ada di peta case: notificationid`.
+Kolom itu berasal dari `main`, bukan dari JagoAI Pay.
+
+### Uji produksi 2026-11-21 (smoke test pada server hidup)
+
+Dijalankan di terminal panel site jagoai (rilis ACTIVE `rel_1795089341003_ntpzk`, commit `596fbd6`),
+bukan dari laptop:
+
+```
+env API_BASE=http://localhost:5011 npx tsx scripts/e2e-jagoai-pay.ts
+```
+
+Hasil nyata: **LULUS 10 pemeriksaan** — 401 tanpa kunci, create 201 (`pym_24l2piws1v`), create ulang
+200 payId sama, nominal di bawah floor 400 validation, proof REVIEW → approve PAID, callback salah 401 /
+benar SUCCESS→PAID / ganda 200, webhook diterima (`charge.created`:2, `charge.review`:1, `charge.paid`:2)
+dengan HMAC 5 event cocok, cron kedaluwarsa → EXPIRED, replay delivery 200.
+
+Keadaan sesudahnya diperiksa: `pay_apps` / `pay_charges` / `pay_webhook_deliveries` = 0 baris (skrip
+membersihkan sendiri), `/health` = `{"status":"ok","db":true}`, dan `GET /v1/channels` tanpa kunci tetap
+401. Produksi tidak ditinggalkan dalam keadaan setengah jadi.
+
+Jebakan sandbox terminal panel: bentuk `VAR=nilai perintah` ditolak ("not in the allowed execution
+whitelist"); awalan `env VAR=nilai perintah` diterima. Micro-cooldown ±12–20 dtk per situs.
+
+Belum diuji di produksi: pembayaran QRIS/VA uang nyata (butuh app terdaftar permanen; kredensial Duitku
+produksi akan dipakai sungguhan). `pay_apps` produksi masih kosong per 2026-11-21.
+
+### Klarifikasi niat pemilik (2026-11-18)
+
+Proyek lain menampilkan QRIS sendiri yang uangnya masuk ke project Duitku jamy. Ini sama
+dengan mode 1 di "Pola tampilan QR lintas project": proyek lain memegang kunci
+`X-JagoaiPay-Key`, BUKAN kunci API Duitku jamy, lalu me-render `payMethod.qrisString` dari
+hub. Gambar QR berbeda di tiap transaksi karena payload dibuat baru per tagihan.
+
+## Jembatan pay → jamy (2026-11-21)
+
+Arah final: JagoAI Pay **tidak** memegang kredensial Duitku dan tidak memanggil Duitku. Setiap transaksi pay dibungkus menjadi transaksi jamy (`trx_pay_<payId>`) lewat jembatan; callback Duitku tetap mendarat di jamy yang sudah terdaftar.
+
+- Sisi jamy (worktree `JagoAISchool-pay-bridge`, branch `feat/pay-bridge`, commit `764f508a`): `server/lib/payBridge.ts`, `server/routes/payBridge.routes.ts` → `GET /api/pay-bridge/health`, `GET /api/pay-bridge/channels`, `POST /api/pay-bridge/charges`, `GET /api/pay-bridge/charges/:payId`; kunci bersama header `X-Jagoai-Bridge-Key`. `payments.routes.ts` meneruskan status setelah `applyTransactionStatus`, dan jamy tetap balas 200 ke Duitku walau forward gagal. `duitku.ts` sekarang meneruskan `qrString`/`vaNumber` (dulu dibuang) supaya QRIS bisa dirender sendiri. Baris `JAGOAI_PAY` tidak masuk ledger akademi.
+- Sisi pay (commit `03fb77a`, docs `9d6ae92`): `lib/bridge.ts`, `service.ts` bercabang pada `GATEWAY_MODE=bridge|duitku|off`, `POST /api/jagoai-pay/v1/bridge/callback` dengan token timing-safe. Kode error baru: `gateway_off`, `gateway_down`, `amount_mismatch`. Kontrak lengkap di `docs/JEMBATAN-PEMBAYARAN.md`.
+- Bukti uji nyata: charge QRIS `pym_165xvvwqg4` PENDING → callback Duitku `00` → jamy COMPLETED → pay PAID → webhook `charge.paid` DELIVERED pada percobaan pertama. Tanpa callback, cron 60 detik pay menandai PAID lewat `GET /charges/:payId`. Negatif: token salah 401, kunci jembatan salah 401, nominal beda ditolak.
+- Biaya: fee dipotong di akun merchant jamy. QRIS ShopeePay (SP) dan Nusapay (SQ) fee 0; VA Rp 1.500–4.000; e-wallet Rp 167–400 per transaksi.
+- Status repo: `origin/main` jamy `596fbd65` (hub pembayaran di dalam jamy). Commit pemindahan hub ke layanan sendiri `18666502` baru ada di branch `chore/hapus-pay-hub` (worktree `JagoAISchool-hapus-pay`), belum masuk `main`.
+
+### Pemisahan selesai (2026-11-23)
+
+JagoAI Pay kini layanan mandiri: repo `SalmanRidhwan/jagoai-pay`, Postgres `salma_jagoai_pay`, sesi/rahasia/console sendiri, live `https://pay.jagoai.dev` (satu origin: API + console + halaman bayar). Hub pay di jamy dihapus (commit `854ad7e5`) dan tabel `pay_*` di `jago_ai_school` di-drop. Jamy tetap merchant Duitku; transaksi dibungkus `trx_pay_<payId>` lewat jembatan `X-Jagoai-Bridge-Key` (commit produksi `0a0079e6`). Uji QRIS Rp10.000 tuntas sampai jamy mencatat `JAGOAI_PAY` PENDING. Catatan "Status repo" di bagian jembatan (hub masih di `main` jamy) sudah tidak berlaku.
 
 ## Terkait
 
-[[JagoAI Academy]] · [[Paket Webinar Berbayar]] · [[Panel Kroombox]] · [[Standar UI]] · [[Risiko Pembekuan Duitku]]
+[[JagoAI Academy]] · [[Paket Webinar Berbayar]] · [[Klien JagoAI Pay]] · [[Panel Kroombox]] · [[Standar UI]] · [[Risiko Pembekuan Duitku]]
