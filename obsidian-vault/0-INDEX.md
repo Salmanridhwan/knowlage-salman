@@ -12,6 +12,7 @@ Vault ini pusat pengetahuan semua pekerjaan yang sedang berjalan. Hermes membaca
 
 | Proyek                  | Fokus                                                                                                                                  | Status |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| [[Bot Trading]] | CariCuan desktop Mac, matriks 241 trader Binance Spot Testnet, rotasi Lead AI dan perbaikan candle/Hybrid | uji aktif; patch belum dipasang |
 | [[JagoAI Academy]]      | LMS dan platform kursus                                                                                                                | aktif  |
 | [[Aiones Boards]]       | dashboard BUMD berbasis RAG (serah terima Claude Code: [[Serah Terima ke Claude Code]])                                                | aktif  |
 | [[Ebook Gemini]]        | seri 3 ebook AI berbahasa Indonesia                                                                                                    | aktif  |
@@ -52,6 +53,7 @@ Vault ini pusat pengetahuan semua pekerjaan yang sedang berjalan. Hermes membaca
 
 ## Jurnal
 
+- [[2026-12-14]] [[Bot Trading]]: dokumentasi CariCuan di Mac, status Testnet, rotasi Lead AI, patch candle/Hybrid menunggu aktivasi
 - [[2026-10-28]] hari pertama vault
 - [[2026-11-01]] autoclaim Qoder hidup, impor 4 akun dari 9router, riset Claude for Startups
 - [[2026-11-02]] QA Aiones F-01..F-09 + redeploy produksi `e583358`; jamy 4 fitur auto-nilai AI (local) + MCP 38 tool + halaman Panduan MCP; kontrak JagoAI Pay FINAL
