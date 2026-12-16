@@ -6,6 +6,8 @@ tanggal: 2026-12-14
 
 # Perbaikan Timeframe Candle dan Hybrid
 
+> Catatan historis. Perbaikan sudah dilanjutkan, native dipasang dan frontend/API dideploy pada 16 Desember. Status terbaru ada di [[Status Bot Trading 2026-12-16]] dan [[Serah Terima Bot Trading]].
+
 Salinan dokumentasi teknis dari `doc/timeframe-hybrid-fix.md` pada 2026-12-14. Waktu observasi dalam teks tetap historis. Status terkini: [[Status Bot Trading 2026-12-14]].
 
 # Timeframe, candle history, and Hybrid AI repair

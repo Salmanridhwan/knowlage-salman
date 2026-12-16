@@ -12,7 +12,7 @@ Vault ini pusat pengetahuan semua pekerjaan yang sedang berjalan. Hermes membaca
 
 | Proyek                  | Fokus                                                                                                                                  | Status |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| [[Bot Trading]] | CariCuan desktop Mac, matriks 241 trader Binance Spot Testnet, rotasi Lead AI dan perbaikan candle/Hybrid | uji aktif; patch belum dipasang |
+| [[Bot Trading]] | CariCuan, agent AI trading pusat, jurnal posisi dan kualitas entry, [[Status Bot Trading 2026-12-16]] | native dipasang, frontend/API dideploy 6156d7e, WR belum terbukti |
 | [[JagoAI Academy]]      | LMS dan platform kursus                                                                                                                | aktif  |
 | [[Aiones Boards]]       | dashboard BUMD berbasis RAG (serah terima Claude Code: [[Serah Terima ke Claude Code]])                                                | aktif  |
 | [[Ebook Gemini]]        | seri 3 ebook AI berbahasa Indonesia                                                                                                    | aktif  |

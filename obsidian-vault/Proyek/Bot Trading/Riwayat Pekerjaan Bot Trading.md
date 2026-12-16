@@ -1,7 +1,7 @@
 ---
 tipe: proyek
 proyek: Bot Trading
-tanggal: 2026-12-14
+tanggal: 2026-12-16
 ---
 
 # Riwayat Pekerjaan Bot Trading
@@ -43,3 +43,20 @@ Sumber: percakapan proyek, dokumentasi checkout perbaikan, Git lokal, dan snapsh
 - Pada 14 Desember 2026, repo vault ini di-clone ke Mac dan ringkasan pekerjaan ditambahkan lokal. Pengguna kemudian meminta commit/push dokumentasi vault. Tidak ada deploy aplikasi pada pekerjaan dokumentasi ini.
 
 Lihat [[Status Bot Trading 2026-12-14]] dan [[Serah Terima Bot Trading]] untuk fakta operasional terbaru serta pekerjaan tertunda.
+
+
+## Analisis, agent pusat dan deployment 15–16 Desember 2026
+
+- Analisis loss historis menemukan data candle/timeframe, kegagalan AI, eksposur terkonsentrasi dan ketidaktepatan penghitung transaksi. Snapshot 15 Desember mencatat 29 win/241 loss kejadian jual, bukan WR final posisi selesai.
+- Pengguna meminta penyembunyian model yang tidak dapat dipakai dan peningkatan WR dengan target awal di atas 60%. Tidak ada janji target tersebut tercapai.
+- Pengguna menegaskan penyatuan AI hanya untuk seluruh AI trading. Implementasi memusatkan model, konteks portofolio, memori dan evaluasi dalam satu agent per pengguna.
+- Ditambahkan jurnal posisi, evaluasi loss/biaya, filter entry, exit adaptif terkunci, feedback eksekusi dan kalibrasi confidence, serta pembanding kebijakan OHLC kronologis.
+- Pengguna kemudian meminta build ulang untuk update dan tes. Paket native terbaru dibuild, diverifikasi dan dipasang, dengan cadangan versi/state sebelumnya. File state tidak berubah saat pemasangan.
+- Pengguna memberi akses panel dan meminta redeploy. Site shared ditemukan pada panel dengan peran Developer. API daftar/detail/Git tidak menerima shared, tetapi CI/CD dry-run, pipeline dan status kemudian terbukti bekerja memakai ID shared.
+- Repository pindah dari robbihen ke organisasi AISemut-DigitalProd. Percobaan awal gagal pada akses Git. Pengguna menyatakan owner mengganti remote, kemudian panel terverifikasi memuat URL baru dan commit fitur 0c618dd.
+- Pipeline nyata berikutnya membangun frontend tetapi cascade backend gagal karena import source di luar paket API. Perbaikan 6156d7e memindahkan modul bersama ke dalam API dan menambahkan tes build terisolasi.
+- Redeploy ulang via MCP sukses pada release rel_1797406234306_84r7y, commit 6156d7e. Frontend/API aktif dan Health Check HTTP 200.
+- Hasil validasi akhir: 51 tes TypeScript, 15 skenario native assertion runner, typecheck dan build berhasil. Belum ada forward-test yang membuktikan peningkatan WR atau verifikasi native end-to-end setelah server baru.
+- Catatan lengkap dan handover diperbarui di vault lokal pada 16 Desember. Catatan sebelumnya tetap dipertahankan sebagai riwayat.
+
+Acuan terbaru: [[Status Bot Trading 2026-12-16]], [[Deployment CariCuan dan MCP Shared 2026-12-16]], dan [[Serah Terima Bot Trading]].

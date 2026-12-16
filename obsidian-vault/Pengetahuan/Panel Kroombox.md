@@ -43,3 +43,13 @@ Platform deployment untuk semua site produksi. Tujuh akun, dipakai bergiliran me
 ## Terkait
 
 [[Konvensi Kerja]] · [[Perkakas Lokal]] · [[Deploy JagoAI]] · [[Deploy Boards]]
+
+
+## Site shared dan repo organisasi, terverifikasi 2026-12-16
+
+- CariCuan adalah shared site untuk akun Salman dengan peran Developer. Endpoint `kroombox_list_sites`, `kroombox_get_site_details`, `kroombox_get_git_status` dan `kroombox_get_git_cicd` masih tidak menampilkan/menolak site tersebut saat diperiksa. Namun `kroombox_run_cicd_pipeline` dan `kroombox_get_cicd_status` terbukti bekerja dengan ID shared yang benar. Jangan menyimpulkan semua MCP shared ditolak hanya dari satu endpoint.
+- `dry_run:true` pada pipeline memberi valid=true, tetapi itu hanya preflight. Bukti deployment adalah pipeline nyata selesai, cascade backend sukses, release ACTIVE dan health probe berhasil.
+- Repo CariCuan berpindah ke `AISemut-DigitalProd/assetku`. URL remote serta akses Git di panel perlu mengikuti organisasi baru. Akun Developer pada hosting tidak otomatis menjamin token Git lama dapat membaca repo organisasi.
+- Backend monorepo yang dipaketkan terpisah tidak dapat mengimpor modul runtime di luar subfolder paketnya. CariCuan sempat gagal karena API mengimpor modul frontend. Perbaikan 6156d7e menaruh modul bersama dalam API lalu frontend melakukan re-export, dilindungi tes build terisolasi.
+- Release sukses CariCuan: `rel_1797406234306_84r7y`, 81 detik, commit 6156d7e, HTTP 200. Detail ID site, urutan kejadian dan batas pengujian ada di [[Deployment CariCuan dan MCP Shared 2026-12-16]].
+- Tidak menyimpan bearer key atau PAT di vault. Status persetujuan token Git tidak boleh diasumsikan dari sekadar keberhasilan token MCP atau akses panel web.

@@ -1,57 +1,53 @@
 ---
 tipe: proyek
 proyek: Bot Trading
-tanggal: 2026-12-14
+tanggal: 2026-12-16
 ---
 
 # Serah Terima Bot Trading
 
-## Kondisi yang harus dipertahankan
+## Baca terlebih dahulu
 
-- Semua trader uji tetap Binance Spot Testnet walaupun web terminal menggunakan server produksi.
-- Jangan stop/pause/restart bot atau aplikasi, dan jangan force close posisi. Ini instruksi pengguna terakhir, bukan izin untuk restart setelah build selesai.
-- Pengguna kemudian mengizinkan commit/push catatan vault. Patch aplikasi tetap belum di-commit/push atau dipasang pada pekerjaan ini.
-- Jangan menyimpan API key, secret, session token, isi Keychain atau file state penuh ke vault.
+[[Status Bot Trading 2026-12-16]] adalah ringkasan keadaan terbaru. [[Deployment CariCuan dan MCP Shared 2026-12-16]] memuat bukti deployment dan batas akses MCP. [[Serah Terima Bot Trading 2026-12-14]] adalah arsip, bukan instruksi aktivasi terbaru.
 
-## Perbaikan siap tetapi belum aktif
+## Status akhir
 
-Worktree `/Users/irbaaa/.codex/worktrees/lead-rotation-recovery/bot-trading`, branch `codex/lead-rotation-recovery`. Main `/Users/irbaaa/Project/bot-trading` terakhir bersih pada `4088d8d`.
+- Source utama `/Users/irbaaa/Project/bot-trading`, branch main, commit terakhir terverifikasi `6156d7e`. Remote kanonik `AISemut-DigitalProd/assetku`.
+- Commit fitur 0c618dd sudah memuat filter model, agent pusat, perbaikan candle/Hybrid, entry quality, jurnal dan evaluator penelitian. 6156d7e memperbaiki backend yang dideploy terpisah dari frontend.
+- Frontend dan API produksi ACTIVE, release `rel_1797406234306_84r7y`, pipeline sukses dan HTTP probe 200.
+- Native dibuild dan dipasang di `/Users/irbaaa/Applications/CariCuan.app`. Data state tidak berubah saat pemasangan. App tidak berjalan saat pemasangan dan belum dibuka ulang untuk verifikasi end-to-end setelah deploy.
+- 51 tes TypeScript pada sembilan suite lulus, termasuk build API terisolasi. Sebanyak 15 skenario native lulus melalui assertion runner. Full XCTest belum tersedia di CLT.
+- Runtime lama dan angka W/L tidak boleh disamakan dengan kinerja strategi sesudah update. Target WR 60% belum terbukti.
 
-- Native market data diisolasi per exchange/environment/symbol/timeframe; endpoint harga mengikuti environment bot.
-- Retensi candle hingga 300, minimum 50 atau kebutuhan lookback indikator. Data pendek/gagal memblokir entry strategi dan dapat dicoba ulang; exit posisi yang sudah ada tetap tersedia.
-- Hybrid balanced/strict menolak entry tanpa keputusan AI yang valid dan cukup baru (maksimum usia 15 menit); advisory/exit-only mempertahankan kebijakannya.
-- Interval evaluasi AI Hybrid dibatasi maksimum lima menit tanpa mengubah timeframe trading. Frontend memeriksa kecukupan candle.
-- Queue AI adil dengan concurrency empat, timeout request, diagnostik kegagalan, dan relay MCP ringkas dengan satu request berjalan.
-- Perhitungan posisi tim menggunakan posisi nyata, termasuk bot paused yang masih memegang aset; filter kandidat mengikuti batas entry native.
-- Parameter ID tim untuk MCP set entry pairs diperbaiki.
+## Kewenangan dan keamanan
 
-**Deploy frontend readiness candle bersama native repair.** Mengaktifkan frontend baru saja di atas engine lama yang hanya memberi 12 candle dapat membuat semua evaluasi AI dilewati.
+- Pertahankan trader pengujian di Binance Spot Testnet. Domain web produksi bukan izin memakai akun bursa riil.
+- Pada 16 Desember pengguna meminta build ulang, pemasangan/pengujian app, dan redeploy site CariCuan. Pekerjaan pemasangan native dan deployment server tersebut sudah dilakukan. Batas historis yang menyebut semua patch belum dipasang tidak lagi menggambarkan status akhir.
+- Permintaan update/deploy tidak memberi izin baru untuk mengubah saldo, batas risiko, memaksa penutupan posisi, menghentikan atau membuat bot baru. Jangan menyimpulkan instruksi lanjutan dari catatan historis saja.
+- Tidak ada edit manual file state bot dalam pekerjaan update ini. Tidak ada order exchange yang dikirim sebagai bagian pengujian terotomasi yang tercatat.
+- Jangan menyimpan token, API key, PAT, sesi, isi Keychain, .env atau state penuh ke vault. Source data dan hasil finansial dicatat dengan waktu observasi.
+- Perubahan vault dikelola melalui repo knowledge. Jangan commit/push otomatis, ikuti [[Konvensi Kerja]] dan instruksi pengguna saat itu.
 
-## Pengujian
+## Arsitektur dan batas yang perlu diketahui
 
-- Release binary macOS dan build frontend produksi berhasil.
-- TypeScript check dan `git diff --check` lulus.
-- 32 tes pada lima suite queue AI, policy/recovery tim, pemilihan pair, dan MCP lulus.
-- Enam skenario native lulus lewat assertion runner terkompilasi terhadap debug core: isolasi market/timeframe, indikator 200 candle, scheduler/host Testnet, warmup serta SL, dan kebijakan AI segar/hilang/kedaluwarsa.
-- XCTest normal belum bisa dijalankan karena Command Line Tools di Mac tidak menyediakan modul XCTest. Source tes tersedia di `desktop/Tests/CariCuanCoreTests/MarketDataIsolationTests.swift`; jalankan dengan full Xcode sebelum mengklaim suite XCTest lulus.
-- Binary release tersedia di `desktop/.build/arm64-apple-macosx/release/CariCuanMacOS` dalam worktree; belum diinstal/di-launch.
+- Satu agent trading pusat per pengguna untuk Full AI, Hybrid, pemilihan pair AI, evaluasi manual/MCP, ekstraksi strategi dan rangkuman training. AI umum di luar trading tidak disatukan.
+- Satu call model untuk maksimal 16 target per batch dengan konteks seluruh portofolio. Model pusat tanpa fallback diam-diam, memori dan riwayat memakai fasilitas CC Agent. Bukan memanggil ulang loop chat CC Agent untuk setiap bot.
+- Native tetap memiliki otoritas eksekusi dan batas risiko. Usulan AI bukan bukti fill. Entry Binance membutuhkan candle tertutup cukup dan segar, sinyal Hybrid valid sesuai kebijakan, cooldown, serta batas eksposur. Exit keselamatan tetap tersedia saat warmup atau AI gagal.
+- Jurnal menggabungkan penambahan posisi dan partial sell sampai posisi tutup. Posisi yang riwayat awalnya hilang ditandai incomplete. Statistik jurnal baru dibedakan dari penghitung jual lama. Maksimum 250 posisi terakhir per bot, dengan penghitung kumulatif. Jangan hitung snapshot sebagai transaksi baru.
+- Perhitungan native memakai proxy volatilitas dari closes, bukan ATR/ADX OHLC standar. Simulator penelitian memakai OHLC dan kebijakan momentum/reversion sederhana, bukan replay semua strategi native. Opsi exit adaptif tidak otomatis diaktifkan pada bot lama.
+- Model confidence belum probabilitas terkalibrasi. Memori adalah observasi/hipotesis, bukan fine-tuning atau aturan terbukti. Lock agent per pengguna masih dalam satu proses API.
+- Implementasi bersama sekarang berada di `api/src/services/tradingResearch.ts`, frontend melakukan re-export. Backend tidak boleh mengimpor file runtime dari luar paket API karena cascade hanya menyalin folder api.
 
-## Urutan lanjutan
+## Langkah berikutnya
 
-1. Baca status terbaru; pastikan jumlah trader dan Testnet tetap sesuai. Perubahan PnL/posisi adalah dinamis.
-2. Selesaikan akses desktop/MCP yang menjadi kosong, lalu ganti primary model Hybrid yang masih gagal melalui API/bridge yang didukung. Jangan mengedit state JSON yang sedang dipakai engine.
-3. Untuk aktivasi native, minta perubahan eksplisit terhadap batas tidak restart. Jangan menganggap catatan ini memberi izin restart.
-4. Setelah aktivasi yang diizinkan, verifikasi candle per bot sesuai timeframe, minimum riwayat indikator, dan harga Testnet. Pastikan TP/SL tetap terlayani saat warmup.
-5. Verifikasi model efektif dan keputusan AI baru pada seluruh 120 Hybrid; timestamp historis dan health check model saja tidak cukup.
-6. Verifikasi audit rotasi dan entry aktual tanpa menutup posisi untuk memaksanya. Cocokkan fill ke bursa bila mengaudit TP/PnL.
-7. Commit/push aplikasi dan vault hanya jika diminta. Untuk membawa catatan baru ke laptop lain, perubahan lokal vault perlu dipush lalu ditarik di laptop tersebut.
+1. Buka app native terbaru dan pastikan tampilan memuat frontend/API baru. Periksa state, environment Testnet dan posisi tanpa mengubahnya demi tes.
+2. Periksa model pusat yang lolos koneksi dan kuota, lalu verifikasi keputusan AI baru beserta usia datanya. Health check saja tidak membuktikan provider bekerja.
+3. Verifikasi candle tiap timeframe, minimum lookback, keterkinian data, serta alasan penolakan entry dan jalur SL/TP.
+4. Mulai forward-test baru. Ukur posisi selesai setelah biaya, expectancy, drawdown dan profit factor. Jangan mencampur penghitung jual lama dengan jurnal baru untuk mengklaim WR.
+5. Rekonsiliasi fill exchange dan biaya aktual. Evaluasi OHLC lengkap untuk ATR native, audit provider selain Binance, lalu uji di luar sampel sebelum memilih parameter atau promosi strategi.
+6. Untuk deploy berikutnya gunakan CI/CD MCP dengan ID site shared, baca schema dahulu dan pantau hingga ACTIVE. `get_site_details` dan endpoint Git dapat menolak shared meskipun pipeline/status berhasil.
+7. Jangan menghapus/menggabungkan worktree lama active-bot-monitor, team-entry-pairs atau lead-rotation-recovery tanpa meninjau isinya. Eksperimen Live Monitor pernah diminta discard.
 
-## Dokumen sumber
+## Detail
 
-Tiga catatan teknis berikut disalin dari `doc/` worktree pada 2026-12-14. Isinya mempertahankan waktu observasi asli dan tidak menggantikan snapshot terbaru:
-
-- [[Pemulihan Rotasi Lead AI]]
-- [[Perluasan Pair dan Hambatan Entry]]
-- [[Perbaikan Timeframe Candle dan Hybrid]]
-
-Checkout lama `active-bot-monitor` dan `team-entry-pairs` masih terdaftar. Jangan menghapus atau menggabungkannya tanpa memeriksa cakupan dan instruksi pengguna; eksperimen Live Monitor pernah diminta discard.
+[[Agent Trading Pusat 2026-12-16]] · [[Perbaikan Entry dan Data Pasar 2026-12-16]] · [[Peningkatan Kualitas Trading 2026-12-16]] · [[Riwayat Pekerjaan Bot Trading]]

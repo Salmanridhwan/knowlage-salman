@@ -6,6 +6,8 @@ tanggal: 2026-12-14
 
 # Status Bot Trading 2026-12-14
 
+> Catatan historis. Perbaikan sudah dilanjutkan, native dipasang dan frontend/API dideploy pada 16 Desember. Status terbaru ada di [[Status Bot Trading 2026-12-16]] dan [[Serah Terima Bot Trading]].
+
 Snapshot state native: **2026-12-14 21:39:18 WIB**. Ini pembacaan lokal, bukan audit fill langsung ke Binance. Nilai akan berubah seiring bot berjalan.
 
 | Informasi | Hasil |
