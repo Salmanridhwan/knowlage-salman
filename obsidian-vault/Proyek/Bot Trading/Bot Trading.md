@@ -10,6 +10,7 @@ Aplikasi desktop CariCuan dari repo [AISemut-DigitalProd/assetku](https://github
 
 ## Mulai membaca
 
+- [[Evaluasi 100 Posisi WR26 dan WR3 2026-12-17]] — 100 posisi pertama di Testnet, rincian biaya, hasil per tim dan jurnal transaksi.
 - [[Status Bot Trading 2026-12-16]] — keadaan akhir perbaikan, pemasangan, pengujian dan deployment.
 - [[Deployment CariCuan dan MCP Shared 2026-12-16]] — commit aktif, release, remote baru dan prosedur MCP yang terbukti.
 - [[Agent Trading Pusat 2026-12-16]] — model/memori bersama untuk seluruh AI trading.

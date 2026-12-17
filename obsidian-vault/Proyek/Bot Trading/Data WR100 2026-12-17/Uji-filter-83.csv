@@ -1,0 +1,84 @@
+﻿Entry WIB,Trader,Token,Timeframe,Biaya masuk USDT,Perubahan candle terakhir %,Candle aktif dari 5,Volume 5 candle USDT,Hasil filter candle dan memori,Alasan,Exit historis,PnL bersih historis USDT,Biaya historis USDT
+2026-12-17 07:11:02,WR26-E INIT Scalper,INITUSDT,1m,12.533441,0.7192,2,41.2387,Lolos,,SELL,-0.04022864,0.02502664
+2026-12-17 07:27:02,WR26-E INIT Scalper,INITUSDT,1m,12.44209,0.2437,1,12.5057,Tersaring,Volume terbaru belum cukup untuk ukuran order penuh.,SELL,-0.04829586,0.02483586
+2026-12-17 07:38:03,WR26-E INIT Scalper,INITUSDT,1m,12.502682,0.8621,1,16.1764,Tersaring,Volume terbaru belum cukup untuk ukuran order penuh.,SELL,0.01562997,0.02502104
+2026-12-17 07:52:01,WR26-F INIT EMA,INITUSDT,1m,12.515123,0.0604,1,22.8536,Tersaring,Volume terbaru belum cukup untuk ukuran order penuh.,SL,-0.1557094,0.02487441
+2026-12-17 07:53:43,WR26-I IMX VWAP,IMXUSDT,5m,12.421537,0.1453,3,145.0067,Lolos,,TP,0.13829647,0.02498153
+2026-12-17 08:11:05,WR26-E INIT Scalper,INITUSDT,1m,49.911912,0.3177,3,305.6728,Lolos,,SELL,-0.0452786,0.0997786
+2026-12-17 08:11:05,WR26-F INIT EMA,INITUSDT,1m,49.838647,0.3177,3,305.6728,Lolos,,SELL,-0.1403519,0.0995369
+2026-12-17 08:42:03,WR26-H FRAX Breakout,FRAXUSDT,1m,49.842152,4.7961,1,6587.0731,Tersaring,Lonjakan tunggal tanpa partisipasi lanjutan.,SL,-0.6520517,0.0990317
+2026-12-17 08:59:01,WR26-H FRAX Breakout,FRAXUSDT,1m,49.420341,7.3153,1,32828.1864,Tersaring,Lonjakan tunggal tanpa partisipasi lanjutan.,TP,0.6737448,0.0995152
+2026-12-17 09:02:03,WR26-F INIT EMA,INITUSDT,1m,49.808178,1.1033,1,135.2659,Tersaring,Volume terbaru belum cukup untuk ukuran order penuh.,SL,-0.5551008,0.0990608
+2026-12-17 09:02:04,WR26-E INIT Scalper,INITUSDT,1m,49.975133,1.1033,1,135.2659,Tersaring,Volume terbaru belum cukup untuk ukuran order penuh.,SL,-0.55737244,0.09939244
+2026-12-17 09:09:16,WR26-H FRAX Breakout,FRAXUSDT,1m,50.229619,1.2216,3,15794.7921,Tersaring,Harga melemah atau lonjakan terakhir terlalu besar terhadap batas risiko.,SL,-0.76398459,0.09969459
+2026-12-17 10:07:21,WR26-F INIT EMA,INITUSDT,1m,49.315218,0.9593,1,10.076,Tersaring,Volume terbaru belum cukup untuk ukuran order penuh.,SL,-0.9273103,0.0977023
+2026-12-17 10:07:21,WR26-E INIT Scalper,INITUSDT,1m,49.482137,0.9593,1,10.076,Tersaring,Volume terbaru belum cukup untuk ukuran order penuh.,TP,5.56081325,0.10453075
+2026-12-17 10:47:03,WR26-F INIT EMA,INITUSDT,1m,48.435922,0.4775,1,251.6389,Tersaring,Lonjakan tunggal tanpa partisipasi lanjutan.,SELL,0.1094455,0.0969815
+2026-12-17 12:29:03,WR26-H FRAX Breakout,FRAXUSDT,1m,49.353104,5.2463,1,25272.316,Tersaring,Volume terbaru belum cukup untuk ukuran order penuh.,SL,-1.33834662,0.09736662
+2026-12-17 13:18:07,WR26-H FRAX Breakout,FRAXUSDT,1m,48.261133,0.4924,1,9.9995,Tersaring,Volume terbaru belum cukup untuk ukuran order penuh.,SELL,-0.2814806,0.0962406
+2026-12-17 15:10:24,WR3 Trend 3 VWAP,UNIUSDT,5m,27.805918,0.0253,5,38003.4724,Tersaring,Volume terbaru belum cukup untuk ukuran order penuh.,SELL,0.02859948,0.05564052
+2026-12-17 15:10:25,WR3 Trend 2 MACD,NEARUSDT,5m,27.639612,0.2178,5,381.4761,Tersaring,Volume terbaru belum cukup untuk ukuran order penuh.,SELL,0.016704,0.055296
+2026-12-17 15:18:03,WR3 Trend 1 EMA,LINKUSDT,5m,5.557802,0.1219,5,16503.7806,Lolos,,SELL,-0.0051105,0.0111105
+2026-12-17 15:45:06,WR3 Flash 1 Momentum,SOLUSDT,1m,27.806098,0.0887,5,44849.9687,Lolos,,SELL,-0.0899622,0.0555222
+2026-12-17 16:41:10,WR3 Trend 2 MACD,SNXXBUSDT,5m,27.811784,0.8777,2,44.7499,Tersaring,Volume terbaru belum cukup untuk ukuran order penuh.,SL,-0.2667566,0.0553566
+2026-12-17 17:08:18,WR3 Full AI 3 AI-Adaptive,NEARUSDT,5m,27.711684,0.0867,4,1852.3567,Lolos,,SELL,0.088488,0.055512
+2026-12-17 17:18:51,WR3 Flash 1 Momentum,WLDUSDT,1m,6.958792,0.2915,4,872.1848,Lolos,,SL,-0.06425328,0.01385328
+2026-12-17 17:37:29,WR3 Flash 1 Momentum,XRPUSDT,1m,27.599972,0.0392,5,42980.4294,Lolos,,SELL,-0.155844,0.055044
+2026-12-17 17:49:44,WR3 Flash 1 Momentum,LTCUSDT,1m,27.520393,0.1235,5,13066.89,Lolos,,SELL,-0.16335732,0.05487732
+2026-12-17 17:52:52,WR3 Defensive 1 EMA,STRKUSDT,5m,6.983653,0.9985,5,2788.356,Tersaring,Harga melemah atau lonjakan terakhir terlalu besar terhadap batas risiko.,SL,-0.05880785,0.01390845
+2026-12-17 17:58:57,WR3 Micro Cap 2 Momentum,PROMUSDT,1m,5.516041,0.254,1,20.012,Tersaring,Lonjakan tunggal tanpa partisipasi lanjutan.,SELL,-0.00213995,0.01102995
+2026-12-17 17:59:11,WR3 Full AI 3 AI-Adaptive,NVDABUSDT,5m,27.675047,0.681,1,402.5294,Tersaring,Lonjakan tunggal tanpa partisipasi lanjutan.,SELL,-0.17871126,0.05517126
+2026-12-17 17:59:59,WR3 Defensive 2 MultiFactor,SNDKBUSDT,5m,6.782776,0.2899,5,3319.8124,Lolos,,SELL,-0.0394261,0.0135261
+2026-12-17 18:01:11,WR3 Trend 3 VWAP,CFXUSDT,5m,6.951344,0.5646,1,223.6826,Tersaring,Lonjakan tunggal tanpa partisipasi lanjutan.,SELL,0.1479492,0.0140508
+2026-12-17 18:01:39,WR3 Full AI 1 AI-Momentum,HYPEUSDT,1m,27.749482,0.0754,2,324.5833,Lolos,,SELL,0.01554542,0.05551458
+2026-12-17 18:02:16,WR3 Defensive 3 VWAP,SOXLBUSDT,5m,6.925158,0.4541,2,238.2963,Lolos,,SL,-0.06772254,0.01378254
+2026-12-17 18:02:27,WR3 Micro Cap 3 Breakout,BARDUSDT,1m,6.90675,0.3708,2,110.0941,Lolos,,SELL,-0.12483855,0.01368855
+2026-12-17 18:02:57,WR3 Trend 2 MACD,PORTALUSDT,5m,6.782351,0.3305,3,13740.7595,Lolos,,TP,-0.01812157,0.01354657
+2026-12-17 18:03:51,WR3 Trend 1 EMA,SUIUSDT,5m,6.923206,0.0893,5,6569.5571,Lolos,,SELL,-0.04700937,0.01379937
+2026-12-17 18:03:59,WR3 Flash 3 Scalping,ACTUSDT,1m,4.17606,0.1299,1,351.8921,Tersaring,Lonjakan tunggal tanpa partisipasi lanjutan.,SELL,-0.00834378,0.00834378
+2026-12-17 18:07:21,WR3 Flash 2 Breakout,LTCUSDT,1m,6.927621,0.2707,5,42646.6752,Lolos,,SELL,-0.0138414,0.0138414
+2026-12-17 18:08:42,WR3 Trend 2 MACD,XLMUSDT,5m,6.920514,0.4209,5,1910.9583,Lolos,,SELL,-0.0427982,0.0137982
+2026-12-17 18:09:08,WR3 Flash 1 Momentum,ARBUSDT,1m,5.561056,0.0977,4,181.7805,Tersaring,Volume terbaru belum cukup untuk ukuran order penuh.,SELL,-0.02194016,0.01110016
+2026-12-17 18:13:44,WR3 Full AI 1 AI-Momentum,BNBUSDT,1m,27.545198,0.0435,5,26950.2495,Lolos,,SELL,-0.07319718,0.05501718
+2026-12-17 18:16:46,WR3 Flash 3 Scalping,AVAXUSDT,1m,5.518553,0.0169,4,240.0619,Tersaring,"Multi-Factor menunggu tren, kenaikan harga dan volume yang searah.",SELL,-0.01567143,0.01102143
+2026-12-17 18:27:30,WR3 Micro Cap 1 VolumeSpike,EDENUSDT,1m,6.986528,1.1163,1,10.0984,Tersaring,Volume terbaru belum cukup untuk ukuran order penuh.,SL,-0.13004889,0.01384289
+2026-12-17 18:34:14,WR3 Reversal 3 MeanReversion,LTCUSDT,1m,27.764677,0.1479,5,15688.1392,Tersaring,Jeda bersama satu jam setelah dua rugi pada LTCUSDT.,SELL,0.01265792,0.05554208
+2026-12-17 18:34:25,WR3 Trend 1 EMA,ARBUSDT,5m,27.724397,0.0976,5,10072.0124,Lolos,,SELL,-0.00166718,0.05544718
+2026-12-17 18:35:49,WR3 Micro Cap 3 Breakout,PROMUSDT,1m,27.627039,0.1605,3,220.6986,Lolos,,SELL,-0.13727672,0.05511672
+2026-12-17 18:36:40,WR3 Micro Cap 2 Momentum,SAPIENUSDT,1m,27.776711,1.1,1,157.4327,Tersaring,Lonjakan tunggal tanpa partisipasi lanjutan.,SELL,-0.15786346,0.05539546
+2026-12-17 18:36:58,WR3 Full AI 1 AI-Momentum,STRKUSDT,1m,27.722327,0.571,1,50.2729,Tersaring,Volume terbaru belum cukup untuk ukuran order penuh.,SELL,-0.00766414,0.05543704
+2026-12-17 18:37:23,WR3 Defensive 2 MultiFactor,UNIUSDT,5m,27.70768,0.1754,5,167223.578,Lolos,,SELL,-0.00696844,0.05540844
+2026-12-17 18:41:29,WR3 Defensive 1 EMA,ETHUSDT,5m,27.660987,0.1322,5,623635.6466,Lolos,,SELL,0.11748836,0.05543964
+2026-12-17 18:42:54,WR3 Flash 3 Scalping,DOTUSDT,1m,27.753966,0.3559,3,72.5893,Tersaring,Volume terbaru belum cukup untuk ukuran order penuh.,SELL,-0.00634164,0.05550164
+2026-12-17 18:43:56,WR3 Flash 2 Breakout,ZROUSDT,1m,27.761594,0.3008,4,52.0561,Tersaring,Volume terbaru belum cukup untuk ukuran order penuh.,SELL,-0.13854456,0.05538456
+2026-12-17 18:47:01,WR3 Defensive 3 VWAP,EGLDUSDT,5m,27.686979,0.8578,4,223.0685,Tersaring,Harga melemah atau lonjakan terakhir terlalu besar terhadap batas risiko.,SL,-0.59905436,0.05477436
+2026-12-17 18:47:16,WR3 Trend 2 MACD,ICPUSDT,5m,27.483306,0.346,3,1243.6715,Lolos,,SELL,0.22785525,0.05519475
+2026-12-17 18:47:55,WR3 Full AI 3 AI-Adaptive,SUIUSDT,5m,27.646369,0.0714,5,51311.7467,Lolos,,SELL,-0.03561714,0.05525714
+2026-12-17 18:48:44,WR3 Micro Cap 1 VolumeSpike,NOTUSDT,1m,27.649658,1.1799,1,10.1075,Tersaring,Volume terbaru belum cukup untuk ukuran order penuh.,SELL,0.18967676,0.05548924
+2026-12-17 18:57:27,WR3 Trend 3 VWAP,SNXXBUSDT,5m,27.615588,0.0549,3,74.3961,Tersaring,Volume terbaru belum cukup untuk ukuran order penuh.,SELL,0.1422264,0.0553736
+2026-12-17 19:02:42,WR3 Micro Cap 1 VolumeSpike,NOTUSDT,1m,27.779684,0.59,1,27.8672,Tersaring,Volume terbaru belum cukup untuk ukuran order penuh.,SELL,0.02556099,0.05558501
+2026-12-17 19:05:52,WR3 Flash 3 Scalping,FLOKIUSDT,1m,27.749631,0.2,3,1405.9604,Lolos,,SL,-0.34889216,0.05515008
+2026-12-17 19:08:32,WR3 Defensive 3 VWAP,CHIPUSDT,5m,27.089522,0.8116,1,6435.8963,Tersaring,Lonjakan tunggal tanpa partisipasi lanjutan.,SL,-0.427671,0.053751
+2026-12-17 19:09:39,WR3 Micro Cap 2 Momentum,EDENUSDT,1m,27.616448,0.7594,2,70.2225,Tersaring,Volume terbaru belum cukup untuk ukuran order penuh.,SELL,-0.29698567,0.05493567
+2026-12-17 19:10:36,WR3 Defensive 2 MultiFactor,GLMRUSDT,5m,27.723495,4.8947,1,4657.3727,Tersaring,Lonjakan tunggal tanpa partisipasi lanjutan.,SELL,-0.12501441,0.05532191
+2026-12-17 19:10:56,WR3 Reversal 3 MeanReversion,WLDUSDT,1m,27.774126,1.0289,2,1009.4529,Tersaring,Harga melemah atau lonjakan terakhir terlalu besar terhadap batas risiko.,SELL,-0.14940875,0.05539875
+2026-12-17 19:14:06,WR26-J FRAX Multi-Factor,FRAXUSDT,1m,49.973644,0.4452,2,127.2947,Tersaring,Volume terbaru belum cukup untuk ukuran order penuh.,SL,-0.68138532,0.09926532
+2026-12-17 19:17:53,WR3 Micro Cap 3 Breakout,SOXLBUSDT,1m,27.513726,0.8629,1,34.1764,Tersaring,Volume terbaru belum cukup untuk ukuran order penuh.,SELL,-0.10336404,0.05492404
+2026-12-17 19:21:52,WR3 Full AI 1 AI-Momentum,LINKUSDT,1m,27.702675,0.0133,5,1268.1046,Lolos,,SELL,-0.11801727,0.05528727
+2026-12-17 19:21:52,WR3 Trend 1 EMA,NOTUSDT,5m,27.725874,2.9155,3,318.6281,Tersaring,Harga melemah atau lonjakan terakhir terlalu besar terhadap batas risiko.,SL,-0.60566154,0.05484554
+2026-12-17 19:27:53,WR3 Reversal 1 RSI,STRKUSDT,1m,27.779804,0.6404,3,120.6892,Tersaring,Volume terbaru belum cukup untuk ukuran order penuh.,SELL,0.09028356,0.05565004
+2026-12-17 19:29:44,WR3 Full AI 1 AI-Momentum,FFUSDT,1m,27.595253,1.071,1,73.5855,Tersaring,Volume terbaru belum cukup untuk ukuran order penuh.,SELL,-0.29414412,0.05489612
+2026-12-17 19:32:26,WR3 Full AI 3 AI-Adaptive,NOTUSDT,5m,27.644116,0.8696,4,644.2894,Tersaring,"Multi-Factor menunggu tren, kenaikan harga dan volume yang searah.",SL,-0.5392485,0.0547485
+2026-12-17 19:37:22,WR3 Trend 2 MACD,STRKUSDT,5m,27.711895,0.7799,5,2680.3967,Lolos,,TP,0.56906882,0.05599348
+2026-12-17 19:46:07,WR26-J FRAX Multi-Factor,FRAXUSDT,1m,49.286557,2.9368,1,3852.006,Tersaring,Lonjakan tunggal tanpa partisipasi lanjutan.,SL,-0.925287,0.097647
+2026-12-17 19:46:55,WR3 Micro Cap 3 Breakout,ARKUSDT,1m,27.356129,0.7117,2,209.915,Lolos,,SELL,-0.1896225,0.0545225
+2026-12-17 19:50:35,WR3 Defensive 2 MultiFactor,ETHUSDT,5m,27.583126,0.1007,5,679704.5547,Tersaring,"Multi-Factor menunggu tren, kenaikan harga dan volume yang searah.",SELL,-0.03583943,0.05513043
+2026-12-17 19:51:34,WR3 Reversal 1 RSI,ZECUSDT,1m,27.575448,0.2238,4,1813.125,Lolos,,SELL,-0.128822,0.055022
+2026-12-17 19:54:59,WR3 Flash 3 Scalping,APTUSDT,1m,27.400635,0.0297,5,23425.6425,Tersaring,"Multi-Factor menunggu tren, kenaikan harga dan volume yang searah.",SELL,0.04251212,0.05484388
+2026-12-17 20:00:38,WR3 Trend 2 MACD,EDENUSDT,5m,27.776361,0.3145,4,238.2173,Tersaring,Jeda bersama satu jam setelah dua rugi pada EDENUSDT.,SL,-0.37468372,0.05517772
+2026-12-17 20:00:49,WR3 Reversal 1 RSI,ARKUSDT,1m,27.659131,0.071,1,27.1937,Tersaring,Volume terbaru belum cukup untuk ukuran order penuh.,SELL,-0.1137045,0.0552045
+2026-12-17 20:06:39,WR3 Reversal 3 MeanReversion,SOXSBUSDT,1m,27.551524,0.1527,2,40.8916,Tersaring,Volume terbaru belum cukup untuk ukuran order penuh.,SELL,-0.006097,0.055097
+2026-12-17 20:06:49,WR3 Defensive 1 EMA,SOXLBUSDT,5m,27.739131,0.1759,3,107.1581,Tersaring,Jeda bersama satu jam setelah dua rugi pada SOXLBUSDT.,SL,-0.32581218,0.05515218
+2026-12-17 20:07:52,WR3 Flash 2 Breakout,FFUSDT,1m,27.624621,1.6213,1,27.147,Tersaring,Volume terbaru belum cukup untuk ukuran order penuh.,SELL,-0.19498612,0.05505412
+2026-12-17 20:14:54,WR3 Micro Cap 3 Breakout,BARDUSDT,1m,27.221945,0.3891,1,40.0337,Tersaring,Volume terbaru belum cukup untuk ukuran order penuh.,SELL,-0.29977387,0.05414387
+2026-12-17 20:16:41,WR3 Reversal 1 RSI,ATOMUSDT,1m,27.620693,0.2155,5,497.94,Lolos,,SELL,-0.0551862,0.0551862
