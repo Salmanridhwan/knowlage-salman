@@ -55,6 +55,10 @@ Jangan mengarang perintah `scripts/qa-*.ts`. Nama sebenarnya ada di `package.jso
 - `CompletionSidebarPanel` (ulasan bintang, `EcolInline`, `CertificateEmbed`) dipasang di modul bacaan, video, dan kuis. Sejak commit `466f6c8`, `ExamPanel` juga menampilkannya sebagai lapisan penuh setelah ujian akhir lulus dan progres 100 persen.
 - `CoursePlayer.tsx` melewati popup Hasil Penilaian Kuis di modul terakhir yang lulus supaya sertifikat tidak tertutup popup.
 
+## Penulis default artikel dan modul (2026-12-09)
+
+- Setiap kali membuat artikel (`jamy_create_article`) atau kursus/modul (`jamy_create_course`), gunakan akun/nama penulis **Salman Ridwan** (`author: "Salman Ridwan"`, `mentorName: "Salman Ridwan"`).
+
 ## Terkait
 
 [[JagoAI Academy]] · [[Deploy JagoAI]] · [[Paket Webinar Berbayar]]

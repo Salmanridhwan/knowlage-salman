@@ -19,4 +19,7 @@ desktop.ini
 # state editor Obsidian (per-mesin)
 .obsidian/workspace.json
 .obsidian/workspace-mobile.json
+obsidian-vault/.obsidian/workspace.json
+obsidian-vault/.obsidian/workspace-mobile.json
 .trash/
+obsidian-vault/.trash/

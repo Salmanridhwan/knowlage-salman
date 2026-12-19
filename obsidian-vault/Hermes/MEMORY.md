@@ -2,7 +2,7 @@
 project: hermes
 tipe: cermin
 status: otomatis
-tanggal: 2026-12-01
+tanggal: 2026-12-10
 disensor: tidak
 ---
 
@@ -20,8 +20,8 @@ Obsidian vault: /home/salman/Documents/Obsidian Vault (ex C:\Salman\Vault). Wind
 §
 Omarchy docker: docker.service active + `salman` sudah anggota grup `docker` (21 Nov 2026). Binary `sg` tidak ada; sesi shell yang dibuka sebelum usermod (termasuk terminal agent) harus membungkus perintah: `newgrp docker -c 'docker ps'`.
 §
-Spotify di laptop Salman = paket native Arch (/opt/spotify). Ad blocker abba23/spotify-adblock lewat override ~/.local/share/applications/spotify.desktop (LD_PRELOAD=~/.local/lib/spotify-adblock.so) + config ~/.config/spotify-adblock/config.toml yang WAJIB punya field allowlist DAN denylist (config denylist-saja = LazyLock panic di getaddrinfo -> SIGABRT pada setiap proses ber-LD_PRELOAD). Rollback: hapus desktop override itu.
+Spotify = paket native Arch (/opt/spotify) + spotify-adblock via override ~/.local/share/applications/spotify.desktop (LD_PRELOAD=~/.local/lib/spotify-adblock.so). config.toml ~/.config/spotify-adblock/ WAJIB punya allowlist DAN denylist (denylist saja = SIGABRT). Rollback: hapus override desktop.
 §
-Hermes cron jalan di Linux (~/.hermes/scripts, jobs di .hermes/cron/jobs.json, 6 job sejak 21 Nov 2026). Windows cuma Word/PPT/Canva; cron Windows dikosongkan.
+Hermes cron jalan di Linux (~/.hermes/scripts, jobs di .hermes/cron/jobs.json, 6 job sejak 21 Nov 2026). Provider default Hermes = cbai lewat 9router lokal :20128 yang TIDAK auto-start (tak ada unit systemd); kalau mati, cron gagal 'RuntimeError: Connection error' dan Jurnal ikut kosong. Nyalakan: 9router -n --skip-update -l.
 §
-Laptop ini TIDAK punya cron/crontab; penjadwalan berkala pakai systemd user unit (~/.config/systemd/user/*.service + *.timer, aktif hanya saat sesi login). Contoh: trading-bot-paper.timer (~/Projects/trading-bot), di-disable 30 Nov 2026, unit files masih ada.
+Laptop ini TIDAK punya cron/crontab; penjadwalan berkala pakai systemd user unit (~/.config/systemd/user/*.service + *.timer, aktif hanya saat sesi login). Contoh: trading-bot-paper.timer (~/Projects/trading-bot), di-disable 30 Nov 2026.

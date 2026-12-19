@@ -12,7 +12,7 @@ Vault ini pusat pengetahuan semua pekerjaan yang sedang berjalan. Hermes membaca
 
 | Proyek                  | Fokus                                                                                                                                  | Status |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| [[Bot Trading]] | CariCuan, agent AI trading pusat, jurnal posisi dan kualitas entry, [[Status Bot Trading 2026-12-16]] | native dipasang, frontend/API dideploy 6156d7e, WR belum terbukti |
+| [[Bot Trading]]         | CariCuan, agent AI trading pusat, jurnal posisi dan kualitas entry, [[Status Bot Trading 2026-12-16]]                                  | native dipasang, frontend/API dideploy 6156d7e, WR belum terbukti |
 | [[JagoAI Academy]]      | LMS dan platform kursus                                                                                                                | aktif  |
 | [[Aiones Boards]]       | dashboard BUMD berbasis RAG (serah terima Claude Code: [[Serah Terima ke Claude Code]])                                                | aktif  |
 | [[Ebook Gemini]]        | seri 3 ebook AI berbahasa Indonesia                                                                                                    | aktif  |
@@ -39,6 +39,7 @@ Vault ini pusat pengetahuan semua pekerjaan yang sedang berjalan. Hermes membaca
 - [[Standar UI]] aturan tampilan lintas proyek
 - [[Uji E2E UI dan Audit UX]] skill `e2e-ui-ux-audit` + alias `/e2e` `/ux`: alur diuji lewat browser dan tampilan dinilai dari PNG
 - [[Bundle Pengetahuan Hermes]] sinkronisasi skill dan memory ke semua agent CLI
+- [[Basis Memori Antigravity]] aturan global Antigravity di `~/.gemini/config/GEMINI.md` yang memakai vault ini sebagai basis memori
 - [[Roblox di Laptop Ini]] pemulihan klien dan setelan grafis
 - [[Standup Magang 3 Portal]] standup magang absen + Talentern + tormonitor terisi otomatis tiap 23:59
 - [[Pulihkan Berkas Shadow Copy]] memulihkan folder terhapus lewat VSS, symlink `C:\_vss5` + robocopy
@@ -53,7 +54,6 @@ Vault ini pusat pengetahuan semua pekerjaan yang sedang berjalan. Hermes membaca
 
 ## Jurnal
 
-- [[2026-12-14]] [[Bot Trading]]: dokumentasi CariCuan di Mac, status Testnet, rotasi Lead AI, patch candle/Hybrid menunggu aktivasi
 - [[2026-10-28]] hari pertama vault
 - [[2026-11-01]] autoclaim Qoder hidup, impor 4 akun dari 9router, riset Claude for Startups
 - [[2026-11-02]] QA Aiones F-01..F-09 + redeploy produksi `e583358`; jamy 4 fitur auto-nilai AI (local) + MCP 38 tool + halaman Panduan MCP; kontrak JagoAI Pay FINAL
@@ -74,6 +74,9 @@ Vault ini pusat pengetahuan semua pekerjaan yang sedang berjalan. Hermes membaca
 
 - [[2026-11-30]] Claude Code: progress sesi 24 sampai 27 Nov masuk vault; skill Hermes `video-produk-remotion`; naskah AISemut ep4 + ep2/ep3 tema terang; semua video Remotion digabung jadi `~/Projects/Video/video-remotion` (7,4 GB jadi 1,7 GB)
 - [[2026-11-30|30 Nov (Hermes)]] panel admin jamy: Broadcast, Marketing, Gamifikasi & Sertifikat selesai, Challenges berjalan; course "Hermes dari Nol, Seri 3" tayang lokal + draf produksi `1796046982530333`; proyek `~/Projects/trading-bot` ditunda; `monitor-layout` dipasang
+
+- [[2026-12-11]] analisis awal API Chekicha: root booking HTTP 404, endpoint transaksi belum terverifikasi; permintaan diagnosis crash quickshell dan run standup pagi tidak diproses
+- [[2026-12-14]] [[Bot Trading]]: dokumentasi CariCuan di Mac, status Testnet, rotasi Lead AI, patch candle/Hybrid menunggu aktivasi
 
 ## Cermin memory
 

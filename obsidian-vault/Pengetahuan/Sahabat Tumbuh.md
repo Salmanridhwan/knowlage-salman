@@ -29,11 +29,25 @@ Chatbot gizi PKK RW 15 Sukamenak. Frontend React + Vite, backend Express + MySQL
 - `docs/knowledge-stunting/` berisi 6 PDF resmi (Kemenkes PNPK 2022, Pedoman STRAKOM 2018, Buku KIA 2024, BKKBN 1000 HPK, Buku Saku Mahasiswa, WHO targets 2030), 364 halaman, 30 MB, plus `README.md`. Tidak di-commit karena besar.
 - Unggah ke `ragkms.aiones.app` (berbeda dari `rag.aiones.app`), KB `kb_sukamenak`, kategori "Edukasi Stunting & Gizi", urut 01–06, tunggu terindeks sebelum uji.
 
+## Lupa kata sandi (SMTP, 2026-12-01)
+
+- Halaman `/lupa-sandi` mengirim kode 6 angka lewat SMTP; server membacanya dari `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, `RESET_CODE_TTL_MINUTES` (bawaan 10 menit).
+- Variabel ditulis ke `.env` site lewat `kroombox_update_env_variables`, lalu `kroombox_manage_site_process` action `restart`; bukti sukses = `POST /api/auth/forgot-password` membalas `200` dan baris baru di `password_reset_codes`.
+- Gmail butuh App Password 16 karakter, dan password itu hanya sah untuk akun yang sedang login saat dibuat. `535-5.7.8 Username and Password not accepted` di log PM2 = `SMTP_USER`/`SMTP_PASS` tidak sepasang, bukan variabel gagal masuk.
+- Port 587/465 ke `smtp.gmail.com` diblokir dari jaringan laptop; verifikasi dilakukan lewat `kroombox_get_site_logs` (`[email] …`), bukan uji `smtplib` lokal.
+- Pengirim sekarang `salmanuyat25@gmail.com` (akun pribadi pemilik); kalau mau dipisah, cukup tukar `SMTP_USER`/`SMTP_PASS` — kode aplikasi tidak berubah.
+
+## Istilah di teks (2026-12-01)
+
+- Situs ini dipakai sebagai layanan nyata, jadi kata "demo" tidak boleh muncul: jendela percakapan = "Asisten Gizi" / "Contoh jawaban yang sudah disiapkan", jendela pemantauan = "Pemantauan Pertumbuhan Balita" / "Profil contoh" / "Data contoh".
+- Syarat lulus sebelum deploy: `grep -oi demo dist/assets/*.js dist/assets/*.css dist/index.html` harus 0, lalu ulangi pada bundel live.
+
 ## Riwayat penting
 
 - `seedDefaultAdmin()` di `backend/src/server.ts` dulu menimpa sandi admin setiap restart; sudah dihapus di commit nadin (`1c4f983`) setelah konflik di `server.ts`.
 - 2026-11-23: deploy panel pertama, knowledge stunting disiapkan, tombol Google dirapikan, live port 5018.
 - 2026-11-26: fitur "Lihat isi dokumen" (`3b4dd33`), login desktop diperbaiki (CSP beacon `f4af75d`, area klik GIS `04eebab`), logo 977 KB → 54 KB, live `rel_1795694480350_1n182`.
+- 2026-12-01: lupa kata sandi hidup (SMTP `salmanuyat25@gmail.com`, `forgot-password` 200), kata "demo" dihapus dari seluruh teks, live `rel_1796132313068_cga4a`.
 
 ## Terkait
 

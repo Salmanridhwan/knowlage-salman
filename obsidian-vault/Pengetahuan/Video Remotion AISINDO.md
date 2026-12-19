@@ -39,6 +39,8 @@ Sejak 2026-11-30 semua video ada di satu project `~/Projects/Video/video-remotio
 
 Semua alur di atas sudah dijadikan skill Hermes `video-produk-remotion` (`~/.hermes/skills/media/video-produk-remotion/`, dibuat 2026-11-30): alur kerja lengkap, skrip teruji (`render-chunks.sh`, `stills.mjs`, `vo-words.py`, `vo-find.py`, `vo-cut.py`, `check-video.sh`, `make-music.py`), template perekam layar, dan contoh naskah Eleven v4. Skill `remotion-video` menunjuk ke skill ini untuk video landscape 3 menit.
 
+Sejak 2026-12-02 paket skill resmi Remotion juga terpasang: 14 skill dari `remotion-dev/remotion` (`packages/skills/skills/`) di `~/.hermes/skills/media/remotion-*/`, 115 berkas. `remotion-best-practices` adalah router-nya (create, markup, studio, render, maps, elements, captions, saas, interactivity, docs, multimedia, license, upgrade). Untuk video kinetic tanpa VO, mulai dari router itu; `video-produk-remotion` tetap dipakai untuk video produk bernarasi.
+
 ## Terkait
 
 [[AquSmartPonik]] · [[Ngolab Get]] · [[AutoCashier]] · [[ElevenLabs Suara Indonesia]] · [[Konvensi Kerja]]

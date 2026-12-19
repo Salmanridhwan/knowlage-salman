@@ -84,7 +84,7 @@ Nilai variabel ada di `.env` panel. Jangan menyalin nilainya ke vault.
 
 ## Penyimpanan berkas
 
-Upload kecil lewat CDN Kroombox. Batas nginx CDN 1 MB, jadi zip lebih besar akan 413 dan tetap tersimpan di folder `uploads/` panel. Jangan menghapus folder itu, karena masih menampung berkas besar dan orphan.
+Sejak rilis `06d90b91` (7 Des 2026), unggahan baru memakai CDN Kroombox. Lampiran tugas dan bukti bayar memakai penyimpanan CDN terenkripsi melalui jalur privat. Verifikasi 9 Des: PNG/PDF publik serta PDF/ZIP privat berhasil diunggah dan dibaca ulang. CDN menerima PDF 1,1 MB, tetapi API Jamy masih menolaknya dengan HTTP 400 karena batas aplikasi 1 MB. Catatan lama mengenai fallback otomatis ke disk dan batas nginx 1 MB adalah riwayat. Migrasi seluruh file lama belum dibuktikan selesai, jadi jangan hapus folder `uploads/`. Rincian: [[Verifikasi CDN Produksi 2026-12-09]].
 
 ## Cadangan
 

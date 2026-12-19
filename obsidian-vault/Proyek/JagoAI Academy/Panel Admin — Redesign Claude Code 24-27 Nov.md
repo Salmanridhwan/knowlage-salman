@@ -596,3 +596,96 @@ jadi pengurutan/umur memakai `new Date()` di klien, bukan SQL.
 masih ada di DB dump dan tampil di daftar; belum dihapus karena bukan bagian perubahan UI. Panel
 tiket di sisi peserta (`src/learner/pages/support/`) belum diperiksa ulang setelah perubahan admin.
 
+
+
+---
+
+## Sesi kelima belas — Panduan MCP + kunci API (1 Des 2026)
+
+**Permintaan.** "Lanjut redesign ke halaman mcp, dan saya juga ingin mcp-nya itu menggunakan
+apikey baru bisa diakses."
+
+**Keputusan.** Akses MCP tidak lagi memakai email+sandi admin, tetapi **kunci API per integrasi**.
+Alasan yang dipegang: sandi admin tidak bisa dicabut per integrasi, tidak punya jejak pemakaian
+(`lastUsedAt`), dan terbaca siapa pun yang membuka `.env` atau menyalin konfigurasi editor.
+
+### Sisi server (baru)
+
+- `server/lib/mcpKeys.ts` — format `jamy_mcp_` + 24 byte hex (192 bit), disimpan sebagai SHA-256,
+  `tampilan` bermasker (`jamy_mcp_55db9f…fc7f`) supaya admin bisa mengenali kunci tanpa bisa
+  memakainya, cache 15 detik, menghormati `revokedat`/`expiresat`, menolak pengguna `isBanned`.
+- `server/routes/mcpKeys.routes.ts` — `GET /api/mcp-keys` (daftar + `ringkas`), `POST` (rahasia
+  dikirim **sekali**), `DELETE /:id` (mengisi `revokedat`, idempoten), `GET /whoami`. Dijaga dua
+  lapis: policy `authorize` + `hanyaAdmin()`; setiap aksi masuk audit (`entity='mcp_key'`, hanya id).
+- `attachUser` membaca `Authorization: Bearer` **setelah** cookie — cookie menang, supaya permintaan
+  dari peramban tidak bisa "turun peran" karena header nyelip; CSRF hanya aktif saat ada cookie.
+- `mcp/client.ts` ditulis ulang: hanya `JAMY_MCP_API_KEY`, seluruh jalur login dihapus.
+- Tabel `mcp_api_keys` + indeks `idx_mcp_api_keys_hash`; `SCHEMA_VERSION` 55 → 56.
+
+### Dua jebakan yang mahal
+
+1. **`npm run gen:column-case` wajib setelah menambah kolom.** Fasad `pg` hanya memulihkan camelCase
+   untuk kolom yang ada di `columnCase.generated.ts`; tanpa regenerasi, `SELECT *` mengembalikan
+   `userid`/`revokedat` huruf kecil sehingga kunci sah tetap 401 meski barisnya terbaca.
+2. **`SCHEMA_VERSION` harus dinaikkan** setiap menambah tabel — gerbang `schemaUpToDate` melewati DDL
+   lain dan gejalanya `Did not find any relation named mcp_api_keys` setelah boot.
+
+### Sisi tampilan
+
+`src/admin/pages/McpGuide.tsx` (kepala `admin-page-head`, 4 `KartuAngka`, panel Kunci API hidup,
+langkah mulai cepat, konfigurasi klien, katalog, alur kerja, aturan, troubleshooting) + modul
+`src/admin/pages/mcp/` : `dataTool.ts` (katalog 38 tool, 6 kelompok), `KatalogTool.tsx` (pencarian
+menembus kelompok), `formatKunci.ts`, `useKunciApi.ts`, `DialogKunci.tsx` (buat + rahasia
+sekali-tampil), `KunciApi.tsx` (tabel ≥1280, kartu di bawahnya).
+
+Detail yang diputuskan setelah pengukuran:
+
+- Tabel kunci 7 kolom hanya mulai `xl`; di 1024 tabel menyisakan kolom tanggal 0 px.
+- Dialog rahasia menutup dengan tombol "Saya sudah menyimpannya", bukan "Tutup"; potongan `.env`
+  mengambil alamat dari `src/admin/pages/mcp/alamat.ts` (`ALAMAT_API` = `VITE_PUBLIC_BASE_URL` atau
+  `https://academy.jagoai.dev`) — **bukan** `window.location.origin`, karena origin saat pengembangan
+  mengembalikan `localhost` ke layar dan salinan itu ikut tersalin ke komputer lain.
+- Pencarian katalog ikut mencocokkan judul kelompok (mencari "sertifikasi" tidak lagi kosong hanya
+  karena nama tool memakai "cert").
+- Ukuran teks isi tabel/kartu dinaikkan 11 → 12 px setelah pemeriksaan visual.
+
+### Bukti
+
+- `tsc` (src) 0 error, `tsc` (server+mcp) 0 error, `npm run build` 16–20 s, `vitest` **58 berkas /
+  596 tes lulus**.
+- `npm run test:mcp` **13 lulus, 0 gagal, 38 tool** — klien Bearer bekerja tanpa sandi.
+- Alur UI diuji nyata: buat kunci "Uji UI — laptop Salman" (30 hari) → dialog rahasia tampil sekali →
+  baris muncul "Aktif · belum pernah · 30 hari lagi" → cabut lewat dialog konfirmasi → baris jadi
+  "Dicabut", `revokedat` terisi di DB, dan kunci tidak bisa dipakai lagi.
+- Anonim `GET /api/mcp-keys` → 401; kunci ngawur → 401; `GET /api/support/all` dengan kunci sah → 200.
+- 1440: `scrollWidth == innerWidth`; 390: tanpa geser mendatar, kartu 170 px tanpa teks terpotong;
+  audit kontras DOM: hanya dua temuan 10–11 px di kotak berwarna (bukan masalah).
+- Log server tidak memuat satu pun string `jamy_mcp_` — rahasia tidak pernah ditulis ke log.
+
+**Catatan alat uji.** `Page.captureScreenshot` selalu menggambar dari puncak dokumen, jadi menggulir
+kontainer tidak mengubah hasil tangkapan; untuk memotret bagian bawah dipakai viewport tinggi
+(1440×3400) lalu dipotong. `vision_analyze` sering timeout pada PNG penuh — perkecil ke JPEG ~800 px.
+
+**Sisa.** Belum di-commit (semua perubahan di working tree, `dist/` gitignored). Kunci uji
+"Uji klien MCP (qa)" tanpa kedaluwarsa masih aktif dan nilainya ada di `.env` lokal (gitignored);
+kunci "Uji UI — laptop Salman" dan "Uji MCP lokal" sudah dicabut sebagai bukti uji. Working tree
+punya akhir baris CRLF pada ±740 berkas (churn lama, bukan dari sesi ini) — jangan ikut di-commit
+tanpa normalisasi.
+
+### Koreksi 1 Des — "kenapa masih ada localhost"
+
+Sumbernya dua: salinan konfigurasi di `McpGuide.tsx` memakai `http://localhost:3005` tetap, dan
+potongan `.env` di `DialogKunci.tsx` diturunkan dari `window.location.origin`, sehingga membuka panel
+di :3006 mencetak `http://localhost:3006`. Komentar/teks pendamping juga menyebut port 5434 dan
+`http://localhost:$PORT`.
+
+Perbaikan:
+- Modul baru `src/admin/pages/mcp/alamat.ts` → `ALAMAT_API` (`VITE_PUBLIC_BASE_URL`, cadangan
+  `https://academy.jagoai.dev`). Dipakai semua blok kode: `curl ${ALAMAT_API}/health`,
+  `JAMY_API_BASE=${ALAMAT_API}`, dan `CONFIG_SNIPPET` (cwd jadi `<folder project jamy>`, tidak lagi
+  path Windows tetap).
+- `mcp/client.ts`: `JAMY_API_BASE` **wajib**; cadangan `http://localhost:${PORT||3000}` dibuang dan
+  diganti `throw` berpesan jelas — alamat salah tidak lagi diam-diam menembak aplikasi lain.
+- `.env.example` menjelaskan kewajiban itu.
+- Bukti: `document.body.innerText` tidak lagi memuat "localhost" sama sekali, 7 blok kode semuanya
+  berisi domain panel; `tsc` 0 error, build 17,5 dtk, `vitest` 596 lulus, `test:mcp` 13 lulus.

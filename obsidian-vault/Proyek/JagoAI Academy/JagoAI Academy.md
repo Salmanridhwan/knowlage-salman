@@ -27,7 +27,7 @@ Jangan pakai `npm run dev`, karena Vite dan API berebut port yang sama.
 ## Hal yang sering bikin salah
 
 - `ALLOWED_ORIGINS` diturunkan dari `PUBLIC_BASE_URL`. Kalau port server berbeda dari itu, semua mutasi ber-cookie kena 403 CSRF. Sudah ditambal di `server/config/env.ts`, tapi tetap periksa saat ganti port.
-- Upload ke CDN nginx dibatasi 1 MB. Zip lebih besar akan 413 walaupun kode sudah benar.
+- Verifikasi 2026-12-09: CDN menerima 1,1 MB, tetapi API Jamy masih membatasi unggahan media dan submission 1 MB. Jalur publik dan privat sudah diuji langsung di produksi. Lihat [[Verifikasi CDN Produksi 2026-12-09]].
 - Health endpoint adalah `/health`, bukan `/api/health`.
 
 ## Paket webinar berbayar
@@ -101,6 +101,25 @@ Keadaan 2026-10-30: satu paket bernama "Bootcamp Web: Rancang, Rakit, Rilis" den
   (`src/admin/pages/McpGuide.tsx`). Isinya mulai cepat, contoh konfigurasi client, katalog 38 tool
   dengan pencarian, alur artikel dan modul, aturan aman, serta troubleshooting. Daftar tool statis,
   jadi wajib diperbarui setiap kali tool MCP berubah.
+
+### Panduan MCP menyebut endpoint (2026-12-02, live `12ecd0c9`)
+
+- MCP jamy **stdio-only**: tidak ada URL/endpoint HTTP. Klien menjalankan `npx tsx mcp/server.ts` di
+  mesin sendiri lalu bicara JSON-RPC ke REST API (`JAMY_API_BASE`). `POST /mcp`, `GET /api/mcp`,
+  `/mcp/sse`, `/api/mcp/messages`, `/sse` memang 404 — itu jawaban benar, bukan deploy gagal.
+- Panduan sekarang punya blok Transport / Alamat MCP (tidak ada URL) / Alamat API / Autentikasi, dan
+  bagian "Menguji tanpa salah alamat": yang bisa diuji `GET /api/mcp-keys/whoami` (200 = kunci sah,
+  401 = kunci tidak ada di DB instance itu), `GET /api/courses`, `GET /api/articles`; yang tidak ada
+  ditulis eksplisit di kartu merah.
+- Katalog 38 tool menyebut rute REST tiap tool (20 rute berbeda, mis. `jamy_update_module` →
+  `PUT /api/courses/:id`, `jamy_set_cert_questions` → `PUT /api/cert-programs/:id/questions`).
+  `src/admin/pages/mcp/dataTool.test.ts` (4 tes) mewajibkan setiap rute yang didokumentasikan benar-benar
+  dipanggil di `mcp/tools/*.ts`, jadi rute karangan menggagalkan tes.
+- Kunci MCP di-resolve jadi baris `users` pemiliknya (hak akses = hak akun itu, bukan baca saja) dan
+  disimpan sebagai SHA-256 di DB masing-masing instance — kunci lokal tidak berlaku di produksi.
+- Uji protokol: `npx tsx scripts/qa-mcp-jamy.ts` — 13 lulus, 0 gagal, 38 tool, guardrail (path non-`/api/`,
+  DELETE tanpa `confirmHapus`, tool asing, judul kosong) menolak. Jebakan: `JAMY_API_BASE` di `.env`
+  menunjuk `http://localhost:3006` yang tidak ada server; arahkan ke `:3000` sebelum menguji.
 
 ## Animasi Lottie (2026-11-02, lokal, belum commit)
 
@@ -1557,3 +1576,14 @@ Rencana dan rincian: `.hermes/plans/2026-11-18_redesign-learner-ikut-landing.md`
 - Celah: `/api/mitra-saya/*` bisa dibaca akun tentor lewat `?mitra=`. Sekarang hanya akun mitra itu dan admin, dua tes baru di `authorize.test.ts` (596 tes lulus).
 - Tingkat tuntas mitra dihitung dari materi selesai (`server/routes/mitra.routes.ts`, `server/lib/mitraInsight.ts`), Telkom DigiUP 34/59 pendaftaran (58%).
 - Dashboard Mitra punya 5 grafik dengan tombol tabel: status peserta (donut), peserta aktif per minggu, progres per kursus, sebaran skor kuis, pendaftar baru per bulan.
+
+## Kode promo 100% & tab Jalur Belajar (2026-12-01, promo live; tab belum commit)
+
+- Kode gratis kini memakai `promo_codes`, bukan tabel kode akses: kolom `courseid` (NULL = semua kelas) ditambah di `server/db/init/postSchema.ts` (`applyAlways`), dengan `promoBerlakuUntuk()` dan `resolvePromoCode(code, courseId)` di `server/lib/promo.ts`.
+- Gerbang `POST /api/courses/:courseId/enroll` (`server/routes/learner/kelas.routes.ts`) membalas `402` bila tanpa kode atau kode hanya memotong sebagian; promo 100% langsung mendaftarkan dengan `source='PROMO'`. Harga selalu dihitung ulang di server.
+- Indeks unik `ux_promo_codes_code` dibuat di kolom `code`, bukan `UPPER(code)`: `ON CONFLICT (code)` di seeder gagal dengan indeks ekspresi (`no unique or exclusion constraint matching the ON CONFLICT specification`).
+- Kelas uji: "Git & GitHub 101: Dari Kode ke Kolaborasi" id `1796092624389001`, `PAID` 18000, 5 modul, kode `JAGOAI2026` (`maxUses=0`, berlaku s.d. 2030). Bukti live: `Diskon JAGOAI2026 (100%) −Rp 18.000`, `TOTAL BAYAR Gratis`, tombol `DAFTAR GRATIS` → `MODUL 1/5` terbuka; `course_enrollments.source='PROMO'`. Rilis `rel_1796092388185_mf3yn`, commit `ffead91b`.
+- Tabel `course_access_codes` / `course_access_redemptions` dan rute `POST /api/courses/:id/redeem-access-code` dihapus (404 di produksi).
+- Tab "Jalur Belajar" di `src/learner/pages/courses/Courses.tsx` (status `'jalur'`, `dariJalur()`), datanya `jalurBelajar: [{pathId, pathTitle}]` dari `server/lib/pathMembership.ts` dan `server/routes/learner/lain.routes.ts:296`. Kelas jalur dipisah ke tab, tidak disembunyikan.
+- Urutan jalur tidak lagi mengunci: `batchPathLockInfo()` dan `pathOrderBlockMessage()` (`server/lib/pathProgression.ts`) jadi no-op, `applyPathFlow()` (`server/lib/enrollment.ts`) selalu `locked = false`, `isNext` hanya saran; `POST /api/learning-paths/:id/enroll` membuka semua kelas jalur (`openedCourseIds`). 8 berkas berubah (+99/−147), belum di-commit.
+- Keputusan yang belum diambil: `maxUses=0` membuat `JAGOAI2026` berlaku tanpa batas kuota; kalau kode hanya untuk peserta webinar tertentu, perlu angka kuota atau tanggal tutup.

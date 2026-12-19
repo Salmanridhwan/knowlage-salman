@@ -129,3 +129,14 @@ Repo aslinya hanya mendukung MySQL (`mysql2`, `schema_v3.sql`). Atas permintaan 
 - Client ID dibaca dari `GET /api/v3/public/branding`. Tombol **selalu tampil**; tanpa `GOOGLE_CLIENT_ID` tombol memakai gaya sendiri (logo G SVG) tanpa memuat skrip Google, kliknya menjelaskan cara mengaktifkan, dan endpoint menjawab 503. Commit `8289191`.
 - Aktivasi: buat OAuth Client ID (Web application) di Google Cloud Console, isi `GOOGLE_CLIENT_ID` di `api/.env`, daftarkan origin `http://localhost:4173` + domain produksi, restart API.
 - Bukti: 7 kasus backend lulus (termasuk aud/iss/tanda tangan palsu/email_verified=false), uji browser membuktikan alur daftar (email terisi, tanpa sesi) dan alur login (sesi + `#/dashboard`). Rincian: `docs/update.md` §31.
+
+## Siap produksi dan hosting sendiri di Kroombox (2026-12-04)
+
+- Audit kesiapan: 26 commit belum di-push; `npm audit` API 13 celah (1 critical, 6 high), frontend 18 (2 critical, 9 high).
+- `02869cc` `fix(deps)`: `nodemailer` 8 → 10.6.3, `sharp` 0.34 → 0.35.6, `axios` 1.22, `express` 4.22.3, `@tiptap/*` 2.27.3, `react-router-dom` 6 → 7.18.7; `xlsx`/SheetJS dibuang → `lib/xlsxWriter.ts` (fflate, satu sheet, teks sebagai inline string sehingga formula tidak dieksekusi); `overrides` `readdir-glob.minimatch ^11.0.10`. Sesudah: 0 celah API dan frontend, 27 commit di-push.
+- Uji: 46 halaman × 7 peran × desktop+ponsel = 644 kombinasi → 0 error konsol, 0 exception, 0 halaman kosong, 0 scroll horizontal; 64 endpoint × 7 peran 0 respons 5xx. DB demo di-`pg_dump -Fc` sebelum uji tulis lalu `pg_restore` sesudahnya.
+- `eb82df2` dua bug: review ujian peserta memakai daftar user khusus staf (judul/kursus/soal kosong); 17 rute staf tidak dijaga `RoleRoute`, `/teaching-team` crash bila URL diketik langsung.
+- Hosting sendiri di akun Kroombox `aisemut` (bukan teman pemilik): `https://pemdilms.kii.lat`; frontend `s_1796351693899_lq497`, backend `s_1796351696125_ykcxq` (`api/`, gateway `/api`, port 5106, PM2), DB PostgreSQL `aisem_pemdilms`.
+- Panel tidak bisa `git pull` karena repo privat → deploy dari `git archive --format=zip` (30 MB) lewat tool unggah arsip besar; `env_variables` saat deploy tidak terkirim, harus di-set langsung ke site backend.
+- Commit khusus hosting: `f84f17e` pemutar SCORM juga di `/api/scorm-play`; `9860a14` `scripts/migrate_v3.js` mencari `schema_pg.sql` di folder `api/`; `557d26f` `TRUST_PROXY` menerima `true`/`false`/angka hop. Rincian `docs/update.md` §34.
+- Belum teruji: kamera/mikrofon nyata, iPhone/Android asli, SMTP/WhatsApp nyata, SCORM komersial, uji beban. Akun demo production sama dengan data demo lokal (kredensial tidak disimpan di vault).
